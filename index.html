@@ -35,7 +35,13 @@ header p{margin:0;color:#eef1ff;font-size:14px;display:inline-block;background:r
 .chip{flex:none;font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer}
 .chip[aria-pressed=true]{background:#fff;color:#1f2d6b;border-color:#fff;font-weight:700}
 .chip small{opacity:.7;margin-left:4px;font-size:13px}
-#rows{margin-top:10px}
+.lessons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.les{font:inherit;color:#fff;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.28);border-radius:14px;min-height:60px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.les small{font-size:13px;opacity:.8;line-height:1.2}
+.les b{font-size:15px;line-height:1.2}
+.les[aria-pressed=true]{background:#fff;color:#1f2d6b;border-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips:empty{display:none}
 #rows .chip{min-height:36px;font-size:14px;padding:0 12px}
 main{padding:0 max(16px,4vw) 28px;margin-top:-64px;position:relative;z-index:2}
 #card{max-width:720px;margin:0 auto;background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(10,20,60,.18);padding:20px clamp(16px,4vw,32px) 24px;border:1px solid var(--line)}
@@ -146,8 +152,9 @@ footer p{margin:8px 0}
   </div>
   <div class="bar0"><div class="wrap">
     <div class="seg" id="mode"><button data-mode="learn" aria-pressed="true">学习</button><button data-mode="quiz" aria-pressed="false">刷题</button></div>
-    <nav id="decks" class="scroll" aria-label="题库"></nav>
-    <div id="rows" class="scroll" aria-label="练习范围"></div>
+    <nav id="lessons" class="lessons" aria-label="课程"></nav>
+    <div id="subs" class="chips" aria-label="分类"></div>
+    <div id="rows" class="chips" aria-label="练习范围"></div>
   </div></div>
 </header>
 <main><section id="card" aria-live="polite"><p class="ask">加载中…</p></section></main>
@@ -246,14 +253,15 @@ for(const [k,r] of parse(DY)){
 }
 for(const t of WORDS.split('|')){const [k,zh]=t.split(' ');BY.w.push({id:'w:'+k,deck:'w',kind:'word',k,zh})}
 GREET.forEach(([jp,zh,sc])=>BY.g.push({id:'g:'+jp,deck:'g',kind:'greet',jp,zh,sc}));
-GRAM.forEach(([q,zh,o,ex],i)=>BY.m.push({id:'m:'+i,deck:'m',kind:'gram',q,zh,o,ex}));
+const GP=[1,1,1,1,2,2,2,3,3,3,5,5,5,5,5,5,5,5,5,5,4,4,4,4,4,5,5,7,7,7,8,8,6,6,6];
+GRAM.forEach(([q,zh,o,ex],i)=>BY.m.push({id:'m:'+i,deck:'m',kind:'gram',q,zh,o,ex,gp:GP[i]}));
 const ALL={};for(const d in BY)for(const it of BY[d])ALL[it.id]=it;
 
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const ROWNAMES=ROWS.map(r=>r[0]);
-const S={mode:saved.mode==='quiz'?'quiz':'learn',deck:DECKS.some(d=>d[0]===saved.deck)?saved.deck:'h',rows:new Set((saved.rows||ROWNAMES).filter(r=>ROWNAMES.includes(r))),auto:!!saved.auto,wrong:saved.wrong&&typeof saved.wrong==='object'?saved.wrong:{},round:[],i:0,score:0,miss:[],q:null,picked:-1,timer:0};
+const S={mode:saved.mode==='quiz'?'quiz':'learn',deck:DECKS.some(d=>d[0]===saved.deck)?saved.deck:'h',rows:new Set((saved.rows||ROWNAMES).filter(r=>ROWNAMES.includes(r))),auto:!!saved.auto,gp:(saved.gp|0)>=0&&(saved.gp|0)<=8?saved.gp|0:0,wrong:saved.wrong&&typeof saved.wrong==='object'?saved.wrong:{},round:[],i:0,score:0,miss:[],q:null,picked:-1,timer:0};
 if(!S.rows.size)ROWNAMES.forEach(r=>S.rows.add(r));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:S.mode,deck:S.deck,rows:[...S.rows],auto:S.auto,wrong:S.wrong}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:S.mode,deck:S.deck,rows:[...S.rows],auto:S.auto,gp:S.gp,wrong:S.wrong}))}catch(e){}};
 const wrongIds=()=>Object.keys(S.wrong).filter(id=>ALL[id]&&S.wrong[id]>0);
 
 const TTS='speechSynthesis' in window;
@@ -263,7 +271,7 @@ if(TTS){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
 const speak=t=>{if(!TTS||!t)return;try{const u=new SpeechSynthesisUtterance(t.replace(/[（）()？?]/g,''));u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 
 const card=document.getElementById('card');
-const pool=d=>d==='x'?wrongIds().map(id=>ALL[id]):(d==='h'||d==='k')?BY[d].filter(x=>S.rows.has(x.row)):BY[d];
+const pool=d=>d==='x'?wrongIds().map(id=>ALL[id]):(d==='h'||d==='k')?BY[d].filter(x=>S.rows.has(x.row)):d==='m'&&S.gp?BY.m.filter(x=>x.gp===S.gp):BY[d];
 const sim=(a,b)=>a.r[0]===b.r[0]||a.r.slice(-1)===b.r.slice(-1);
 const conf=(a,b)=>CONF.some(g=>g.includes(a.k[0])&&g.includes(b.k[0]));
 const universe=it=>{
@@ -350,7 +358,7 @@ function learn(){
   }
   else if(d==='w')h=`<h2>第一课单词</h2><p class="tip">点卡片听发音。</p>`+WGROUPS.map(([t,tip,a,b])=>`<h3>${t}</h3><p class="tip">${tip}</p><div class="words">${BY.w.slice(a,b).map(x=>`<button class="wd" data-say="${esc(x.k)}"><span class="k" lang="ja">${esc(x.k)}</span><span>${esc(x.zh)}${ACC[x.k]?' · 重音在'+ACC[x.k]:''}</span></button>`).join('')}</div>`).join('');
   else if(d==='g')h=`<h2>第二课 打招呼</h2><p class="tip">点一行听发音。灰色括号里的部分加上会更礼貌，对长辈、上司和不熟的人要说完整。最后一行小字是使用场景。</p><div class="lines">${BY.g.map(x=>line(x.jp,x.zh,x.sc)).join('')}</div>`;
-  else if(d==='m')h=`<h2>第三课 基础语法</h2><p class="tip">每个语法点后面的例句可以点着听。</p>`+NOTES.map(n=>`<h3>${n.t}</h3>${rules(n.r)}${table(n.tb)}<div class="lines">${n.ex.map(([a,b])=>line(a,b)).join('')}</div>`).join('');
+  else if(d==='m')h=`<h2>第三课 基础语法</h2><p class="tip">每个语法点后面的例句可以点着听。</p>`+NOTES.filter((n,i)=>!S.gp||i+1===S.gp).map(n=>`<h3>${n.t}</h3>${rules(n.r)}${table(n.tb)}<div class="lines">${n.ex.map(([a,b])=>line(a,b)).join('')}</div>`).join('');
   else{
     const w=wrongIds();
     h=`<h2>错题本</h2>`+(w.length?`<p class="tip">答错的题都在这里，点一行听发音。在刷题里答对一次就减少一次。</p><div class="lines">${w.map(id=>{const [a,b]=summary(ALL[id]);return line(a,b)}).join('')}</div>`:`<p class="tip">错题本是空的。答错的题会自动收进来。</p>`);
@@ -362,19 +370,22 @@ function learn(){
 function toTop(){const t=card.getBoundingClientRect().top;if(t<0)window.scrollTo({top:window.scrollY+t-12})}
 function go(){drawNav();if(S.mode==='learn')learn();else newRound();toTop()}
 
+const LESSONS=[['1','第一课','五十音',['h','k','d','w']],['2','第二课','打招呼',['g']],['3','第三课','基础语法',['m']],['x','错题本','',['x']]];
+const GPN=['句型','指示词','疑问词','形容词','动词·助词','喜欢·擅长','送和收','借和学'];
+const lessonOf=d=>LESSONS.find(l=>l[3].includes(d));
 function drawNav(){
   for(const b of document.querySelectorAll('#mode button'))b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode));
-  const wc=wrongIds().length;
-  document.getElementById('decks').innerHTML=DECKS.map(([id,n])=>{
-    const c=id==='x'?wc:pool(id).length;
-    return `<button class="chip" data-deck="${id}" aria-pressed="${S.deck===id}">${n}<small>${c}</small></button>`;
-  }).join('');
+  const wc=wrongIds().length,cur=lessonOf(S.deck);
+  document.getElementById('lessons').innerHTML=LESSONS.map(l=>`<button class="les" data-les="${l[0]}" aria-pressed="${l===cur}"><small>${l[1]}</small><b>${l[0]==='x'?wc+' 题':l[2]}</b></button>`).join('');
+  const subs=document.getElementById('subs');
+  if(cur[0]==='1')subs.innerHTML=cur[3].map(id=>`<button class="chip" data-deck="${id}" aria-pressed="${S.deck===id}">${DECKS.find(d=>d[0]===id)[1]}<small>${BY[id].length}</small></button>`).join('');
+  else if(cur[0]==='3')subs.innerHTML=`<button class="chip" data-gp="0" aria-pressed="${!S.gp}">全部</button>`+GPN.map((n,i)=>`<button class="chip" data-gp="${i+1}" aria-pressed="${S.gp===i+1}">${'①②③④⑤⑥⑦⑧'[i]} ${n}</button>`).join('');
+  else subs.innerHTML='';
   const rows=document.getElementById('rows');
   if(S.mode==='quiz'&&(S.deck==='h'||S.deck==='k')){
     const all=S.rows.size===ROWNAMES.length;
-    rows.hidden=false;
-    rows.innerHTML=`<button class="chip" data-row="*" aria-pressed="${all}">全部</button>`+ROWNAMES.map(r=>`<button class="chip jp" lang="ja" data-row="${r}" aria-pressed="${!all&&S.rows.has(r)}">${S.deck==='k'?kata(r):r}行</button>`).join('');
-  }else{rows.hidden=true;rows.innerHTML=''}
+    rows.innerHTML=`<button class="chip" data-row="*" aria-pressed="${all}">全部行</button>`+ROWNAMES.map(r=>`<button class="chip jp" lang="ja" data-row="${r}" aria-pressed="${!all&&S.rows.has(r)}">${S.deck==='k'?kata(r):r}行</button>`).join('');
+  }else rows.innerHTML='';
 }
 
 function sizeOf(p){const n=[...p].length;return n<=2?'xl':n<=7?'lg':'md'}
@@ -443,6 +454,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.mode){S.mode=t.dataset.mode;save();go();return}
   if(t.dataset.say!==undefined){for(const o of card.querySelectorAll('.on'))o.classList.remove('on');t.classList.add('on');speak(t.dataset.say);return}
+  if(t.dataset.les){const l=LESSONS.find(x=>x[0]===t.dataset.les);if(lessonOf(S.deck)!==l)S.deck=l[3][0];save();go();return}
+  if(t.dataset.gp!==undefined){S.gp=+t.dataset.gp;save();go();return}
   if(t.dataset.deck){S.deck=t.dataset.deck;save();go();return}
   if(t.dataset.row){
     const r=t.dataset.row,all=S.rows.size===ROWNAMES.length;
