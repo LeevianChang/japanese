@@ -45,7 +45,8 @@ main{padding:0 max(16px,4vw) 28px;margin-top:-64px;position:relative;z-index:2}
 .opt{font:inherit;font-size:18px;min-height:60px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center}
 .opt[lang=ja] span{font-size:21px}
 .opt b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--mut);font-size:13px;display:grid;place-items:center;font-weight:600;font-family:system-ui,sans-serif}
-.opt:hover:not(:disabled){border-color:var(--ink)}
+@media(hover:hover){.opt:hover:not(:disabled){border-color:var(--ink)}}
+button{-webkit-tap-highlight-color:transparent}
 .opt:disabled{cursor:default;opacity:1}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}
 .opt.ok b{background:var(--ok);color:#fff}
@@ -296,6 +297,7 @@ function empty(){
 function show(){
   clearTimeout(S.timer);
   if(S.i>=S.round.length)return end();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   S.q=makeQ(ALL[S.round[S.i]]);S.picked=-1;render();
   if(S.auto&&S.q.pre)speak(S.q.say);
 }
