@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日语刷题</title>
+<meta name="claude:search" content="A phone-friendly Japanese drill page for beginners: hiragana, katakana, dakuten and youon kana, lesson vocabulary, everyday greetings and basic grammar particles. Each question is a big card with four answer buttons, instant feedback, a score bar and a wrong-answer notebook. Works like a flashcard or quiz app, with optional spoken Japanese.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1129);--band:light-dark(#1f2d6b,#141c48);--card:light-dark(#ffffff,#18214f);--ink:light-dark(#141726,#eef0fb);--mut:light-dark(#5a5f78,#a6acd0);--line:light-dark(#dde1ee,#2f3a76);--soft:light-dark(#f1f3fa,#222c66);--red:#e8432b;--ok:light-dark(#12804a,#52d493);--okbg:light-dark(#e3f5ea,#123a2b);--bad:light-dark(#c92a1a,#ff8070);--badbg:light-dark(#fde8e4,#4a1d1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.jp,[lang=ja]{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+header{background:var(--band);color:#fff;padding:22px max(16px,4vw,env(safe-area-inset-left,0px)) 84px;position:relative;overflow:clip}
+header::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:var(--red);right:-70px;top:-90px}
+.wrap{max-width:720px;margin:0 auto;position:relative;z-index:1}
+h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:900}
+header p{margin:0 0 16px;color:#c9d0f2;font-size:15px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#1f2d6b;border-color:#fff;font-weight:700}
+.chip small{opacity:.7;margin-left:4px;font-size:13px}
+#rows{margin-top:10px}
+#rows .chip{min-height:36px;font-size:14px;padding:0 12px}
+main{padding:0 max(16px,4vw) 28px;margin-top:-64px;position:relative;z-index:2}
+#card{max-width:720px;margin:0 auto;background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(10,20,60,.18);padding:20px clamp(16px,4vw,32px) 24px;border:1px solid var(--line)}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
+.bar{height:6px;background:var(--soft);border-radius:3px;margin:8px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.ask{margin:0;color:var(--mut);font-size:15px;text-align:center}
+.stage{display:flex;align-items:center;justify-content:center;gap:14px;min-height:clamp(150px,30vh,230px);padding:8px 0}
+.prompt{font-weight:700;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+.xl{font-size:clamp(88px,26vw,140px);line-height:1}
+.lg{font-size:clamp(40px,11vw,62px)}
+.md{font-size:clamp(22px,5.6vw,30px)}
+.hint{text-align:center;color:var(--mut);margin:-8px 0 14px;font-size:16px}
+.say{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.long .opts{grid-template-columns:minmax(0,1fr)}
+.opt{font:inherit;font-size:18px;min-height:60px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center}
+.opt[lang=ja] span{font-size:21px}
+.opt b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--mut);font-size:13px;display:grid;place-items:center;font-weight:600;font-family:system-ui,sans-serif}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default;opacity:1}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok b{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt.no b{background:var(--bad);color:#fff}
+.fb{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-height:52px}
+.fb p{flex:1 1 240px;margin:0}
+.y{color:var(--ok);font-weight:700}.n{color:var(--bad);font-weight:700}
+.go,.ghost{font:inherit;font-weight:700;min-height:48px;padding:0 22px;border-radius:12px;cursor:pointer}
+.go{border:0;background:var(--red);color:#fff;margin-left:auto}
+.ghost{border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.end{text-align:center;padding:8px 0}
+.score{font-size:clamp(72px,20vw,112px);font-weight:900;line-height:1;margin:10px 0 4px}
+.score small{font-size:.35em;color:var(--mut);font-weight:700}
+.end ul{list-style:none;padding:0;margin:18px 0;text-align:left;border-top:1px solid var(--line)}
+.end li{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.end li span:last-child{color:var(--mut)}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.acts .go{margin-left:0}
+footer{padding:0 max(16px,4vw) 40px;color:var(--mut);font-size:14px}
+footer .wrap{max-width:720px}
+footer p{margin:8px 0}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.link{font:inherit;background:none;border:0;color:var(--red);padding:8px 0;cursor:pointer;text-decoration:underline}
+:focus-visible{outline:3px solid #6f8cff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>日语刷题</h1>
+    <p>第一～三课 · 五十音 · 打招呼 · 基础语法</p>
+    <nav id="decks" class="scroll" aria-label="题库"></nav>
+    <div id="rows" class="scroll" aria-label="练习范围"></div>
+  </div>
+</header>
+<main><section id="card" aria-live="polite"><p class="ask">加载中…</p></section></main>
+<footer><div class="wrap">
+  <label class="tog" id="autoWrap"><input type="checkbox" id="auto"> 出题时自动读出日语</label>
+  <p>罗马音用常见的平文式，斜杠后是课件里的写法（如 shi / si）。课件拗音表里的笔误已更正：ひゅ hyu、ひょ hyo、みゅ myu。课件中用平假名写的外来语（のーと、まいく…）这里按日语习惯写成片假名。</p>
+  <p>发音来自设备自带的日语语音，没有日语语音的设备可能读不出来。错题本只保存在这台设备的浏览器里。<button class="link" id="clear">清空错题本</button></p>
+  <p>键盘：按 1–4 选答案，回车进入下一题。</p>
+</div></footer>
+<script>
+{
+const KEY='jp-drill-v1';
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const parse=s=>s.split(' ').map(t=>{const m=t.match(/^([^a-z]+)([a-z]+)$/);return[m[1],m[2]]});
+const ALT={shi:'si',chi:'ti',tsu:'tu',ji:'zi',n:'nn'};
+const disp=r=>ALT[r]?r+' / '+ALT[r]:r;
+
+const ROWS=[['あ','あa いi うu えe おo'],['か','かka きki くku けke こko'],['さ','さsa しshi すsu せse そso'],['た','たta ちchi つtsu てte とto'],['な','なna にni ぬnu ねne のno'],['は','はha ひhi ふfu へhe ほho'],['ま','まma みmi むmu めme もmo'],['や','やya ゆyu よyo'],['ら','らra りri るru れre ろro'],['わ','わwa をwo んn']];
+const DY='がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢdi づdu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo きゃkya きゅkyu きょkyo しゃsha しゅshu しょsho ちゃcha ちゅchu ちょcho にゃnya にゅnyu にょnyo ひゃhya ひゅhyu ひょhyo みゃmya みゅmyu みょmyo りゃrya りゅryu りょryo ぎゃgya ぎゅgyu ぎょgyo じゃja じゅju じょjo びゃbya びゅbyu びょbyo ぴゃpya ぴゅpyu ぴょpyo';
+const CONF=['ぬめね','われね','はほま','るろ','さきち','いり','あおめ','けは','たな','こい','ちら','そろ','うつ','しつ','シツソンノ','ウワフクラ','クタケ','ナメヌ','コユロ','チテ','エユコ','ハヘ','セヤ','マムア','ルレ','ヲフ'];
+const WORDS='あめ 糖果|いるか 海豚|うさぎ 兔子|えび 虾|おに 鬼|かに 螃蟹|きりん 长颈鹿|くじら 鲸鱼|けしごむ 橡皮擦|コアラ 考拉|さめ 鲨鱼|しか 鹿|すいか 西瓜|せみ 蝉|そうじき 吸尘器|たこ 章鱼|ちきゅう 地球|つき 月亮|てんとうむし 瓢虫|とら 老虎|なす 茄子|にわとり 鸡|ぬいぐるみ 布娃娃|ねこ 猫|ノート 笔记本|はち 蜜蜂|ひまわり 向日葵|ふね 船|へび 蛇|ほたる 萤火虫|マイク 麦克风|みかん 橘子|むしめがね 放大镜|めだか 青鳉鱼|もも 桃子|やま 山|ゆきだるま 雪人|ヨット 帆船|ライオン 狮子|りす 松鼠|ルビー 红宝石|レモン 柠檬|ロケット 火箭|わに 鳄鱼|きっぷ 车票|ざっし 杂志|にっき 日记|コップ 杯子|ベッド 床|おかあさん 妈妈|おにいさん 哥哥|ゆうき 勇气|ひこうき 飞机|おとうと 弟弟|こうこう 高中|とけい 手表|せんせい 老师|スーパー 超市|タクシー 出租车|てんき 天气|ほん 书|カード 卡片|たまご 鸡蛋|にほん 日本|りんご 苹果|さけ 酒';
+const GREET=[
+['こんにちは','你好（白天）','白天在路上遇到邻居'],
+['おはよう（ございます）','早上好','早上到公司见到上司'],
+['こんばんは','晚上好','晚上在便利店遇到朋友'],
+['おやすみ（なさい）','晚安','睡觉前对家人说'],
+['さようなら','再见','毕业典礼后和老师告别'],
+['じゃ、また（あいましょう）','回头见','和朋友分开时随口说再见'],
+['ありがとう（ございます）','谢谢','陌生人帮你捡起掉落的钱包'],
+['どういたしまして','不客气','别人向你道谢'],
+['すみません','对不起／不好意思','在电车上不小心踩到别人的脚'],
+['よろしく（おねがいします）','请多指教','自我介绍的最后一句'],
+['おねがいします','拜托了／麻烦您','把文件交给同事，请对方帮忙处理'],
+['（お）ひさしぶり（です）','好久不见','遇到三年没见的老同学'],
+['（お）げんき（ですか）？','你好吗？','问很久没见的朋友最近怎么样'],
+['おめでとう（ございます）','恭喜','朋友告诉你要结婚了'],
+['おだいじに','请保重身体','同事感冒了要提早回家'],
+['おつかれさまです','辛苦了','同事忙完工作准备下班'],
+['いただきます','开动了','吃饭前'],
+['ごちそうさまでした','吃饱了，谢谢款待','吃完饭放下筷子'],
+['いってきます','我出门了','你早上出门时对家人说'],
+['いってらっしゃい','路上小心（慢走）','家人要出门，你回应'],
+['ただいま','我回来了','你下班回到家时说'],
+['おかえり（なさい）','你回来了','家人回到家，你回应'],
+['はじめまして','初次见面','第一次见面，自我介绍的第一句'],
+['ちょっとまって（ください）','请等一下','请对方稍等一下']];
+const GRAM=[
+['わたし ＿ 台湾人です。','我是台湾人。',['は','が','を','に'],'「は」提示主题：A は B です。'],
+['わたし ＿ 台湾人です。','我也是台湾人。',['も','は','の','が'],'「も」= 也。'],
+['わたしは日本人 ＿ ありません。','我不是日本人。',['では','です','でも','には'],'否定：～では（じゃ）ありません。'],
+['あなたは台湾人です ＿？','你是台湾人吗？',['か','ね','よ','の'],'句尾加「か」就变成疑问句。'],
+['＿ かばんは わたしの です。','这个包是我的。',['この','これ','ここ','どの'],'この／その／あの 后面要接名词；これ 单独使用。'],
+['トイレは ＿ ですか？','厕所在哪里？',['どこ','どれ','だれ','いつ'],'どこ = 哪里。'],
+['わたしのコップは ＿ ですか？','我的杯子是哪一个？',['どれ','どこ','なに','どんな'],'どれ = 哪一个。'],
+['これは ＿ ですか？','这个多少钱？',['いくら','いつ','だれ','どれ'],'いくら = 多少钱。'],
+['誕生日は ＿ ですか？','生日是什么时候？',['いつ','いくら','どこ','なん'],'いつ = 什么时候。'],
+['これは ＿ 映画ですか？','这是什么样的电影？',['どんな','どれ','どう','なに'],'どんな＋名词 = 什么样的～。'],
+['6時 ＿ 起きます。','六点起床。',['に','で','を','へ'],'具体的时间点用「に」。'],
+['公園 ＿ 遊びます。','在公园玩。',['で','に','を','へ'],'动作发生的场所用「で」。'],
+['友達 ＿ 会います。','见朋友。',['に','を','で','へ'],'会います 的对象用「に」。'],
+['日本 ＿ 行きます。','去日本。',['へ','を','で','が'],'移动的方向用「へ」。'],
+['台湾 ＿ 来ました。','从台湾来的。',['から','まで','で','へ'],'から = 从～。'],
+['電車 ＿ 帰ります。','坐电车回家。',['で','に','を','が'],'交通工具、手段用「で」。'],
+['ビール ＿ 飲みます。','喝啤酒。',['を','が','に','で'],'动作的对象（宾语）用「を」。'],
+['公園に犬 ＿ います。','公园里有狗。',['が','を','で','へ'],'存在句：～に（人・动物）が います。'],
+['部屋にねこが ＿。','房间里有猫。',['います','あります','です','ます'],'有生命的（人、动物）用 います。'],
+['公園に椅子が ＿。','公园里有椅子。',['あります','います','です','ます'],'无生命的（物品、植物）用 あります。'],
+['にぎやか ＿ まち','热闹的城市',['な','の','い','（直接接）'],'な形容词修饰名词要加「な」。'],
+['かわいい ＿ かばん','可爱的包包',['（直接接）','な','の','く'],'い形容词直接接名词。'],
+['おいしい → ＿','好吃 → 过去否定（以前不好吃）',['おいしくなかった','おいしくない','おいしかった','おいしいでした'],'い形容词：去掉い，加くなかった。'],
+['いい → ＿','好 → 现在否定（不好）',['よくない','いくない','いいじゃない','よかった'],'いい 变形时要换成 よ：よくない。'],
+['きれい → ＿','漂亮 → 过去（以前很漂亮）',['きれいでした','きれかった','きれいかった','きれいじゃない'],'きれい 虽然以い结尾，但它是な形容词，过去式用 でした。'],
+['飲みます → ＿','喝 → 过去否定（没喝）',['飲みませんでした','飲みません','飲みました','飲まないでした'],'ます → ませんでした。'],
+['昨日、服を ＿。','昨天买了衣服。',['買いました','買います','買いません','買いませんでした'],'过去：ます → ました。'],
+['友達が（私に）本を ＿。','朋友送给我书了。',['くれました','あげました','もらいました','貸しました'],'别人给“我”东西用 くれます。'],
+['私は彼女にプレゼントを ＿。','我把礼物送给了女朋友。',['あげました','くれました','もらいました','借りました'],'我给别人东西用 あげます。'],
+['私は友達に本を ＿。','我从朋友那里收到了书。',['もらいました','あげました','くれました','貸しました'],'从别人那里得到用 もらいます（に／から）。'],
+['私は友達にペンを ＿。','我把笔借给了朋友。',['貸しました','借りました','もらいました','習いました'],'借出用 貸します，借入用 借ります。'],
+['私は先生に日本語を ＿。','我跟老师学了日语。',['習いました','教えました','貸しました','あげました'],'跟别人学用 習います，教别人用 教えます。'],
+['私は日本 ＿ 好きです。','我喜欢日本。',['が','を','に','で'],'好き・嫌い・得意・苦手・上手・下手 前面用「が」。'],
+['（私は）日本語が ＿ です。','我不擅长日语。',['苦手','得意','上手','好き'],'苦手 = 不擅长；得意 = 擅长。'],
+['彼はテニスが ＿ です。','他网球打得很厉害。',['上手','下手','苦手','嫌い'],'上手 = 厉害（多用来夸别人）。']];
+
+const DECKS=[['h','平假名'],['k','片假名'],['d','浊音·拗音'],['w','单词'],['g','打招呼'],['m','语法'],['x','错题本']];
+const BY={h:[],k:[],d:[],w:[],g:[],m:[]};
+for(const [rn,s] of ROWS)for(const [k,r] of parse(s)){
+  BY.h.push({id:'h:'+k,deck:'h',kind:'kana',k,r,row:rn,isK:false});
+  BY.k.push({id:'k:'+kata(k),deck:'k',kind:'kana',k:kata(k),h:k,r,row:rn,isK:true});
+}
+for(const [k,r] of parse(DY)){
+  BY.d.push({id:'d:'+k,deck:'d',kind:'kana',k,r,isK:false});
+  BY.d.push({id:'d:'+kata(k),deck:'d',kind:'kana',k:kata(k),h:k,r,isK:true});
+}
+for(const t of WORDS.split('|')){const [k,zh]=t.split(' ');BY.w.push({id:'w:'+k,deck:'w',kind:'word',k,zh})}
+GREET.forEach(([jp,zh,sc])=>BY.g.push({id:'g:'+jp,deck:'g',kind:'greet',jp,zh,sc}));
+GRAM.forEach(([q,zh,o,ex],i)=>BY.m.push({id:'m:'+i,deck:'m',kind:'gram',q,zh,o,ex}));
+const ALL={};for(const d in BY)for(const it of BY[d])ALL[it.id]=it;
+
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const ROWNAMES=ROWS.map(r=>r[0]);
+const S={deck:DECKS.some(d=>d[0]===saved.deck)?saved.deck:'h',rows:new Set((saved.rows||ROWNAMES).filter(r=>ROWNAMES.includes(r))),auto:!!saved.auto,wrong:saved.wrong&&typeof saved.wrong==='object'?saved.wrong:{},round:[],i:0,score:0,miss:[],q:null,picked:-1,timer:0};
+if(!S.rows.size)ROWNAMES.forEach(r=>S.rows.add(r));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({deck:S.deck,rows:[...S.rows],auto:S.auto,wrong:S.wrong}))}catch(e){}};
+const wrongIds=()=>Object.keys(S.wrong).filter(id=>ALL[id]&&S.wrong[id]>0);
+
+const TTS='speechSynthesis' in window;
+let jaVoice=null;
+const pickVoice=()=>{try{jaVoice=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}};
+if(TTS){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+const speak=t=>{if(!TTS||!t)return;try{const u=new SpeechSynthesisUtterance(t.replace(/[（）()？?]/g,''));u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+
+const card=document.getElementById('card');
+const pool=d=>d==='x'?wrongIds().map(id=>ALL[id]):(d==='h'||d==='k')?BY[d].filter(x=>S.rows.has(x.row)):BY[d];
+const sim=(a,b)=>a.r[0]===b.r[0]||a.r.slice(-1)===b.r.slice(-1);
+const conf=(a,b)=>CONF.some(g=>g.includes(a.k[0])&&g.includes(b.k[0]));
+const universe=it=>{
+  let u=BY[it.deck];
+  if(it.kind==='kana'){u=u.filter(x=>x.isK===it.isK);if(it.deck!=='d'){const f=u.filter(x=>S.rows.has(x.row));if(f.length>=6)u=f}}
+  return u;
+};
+const dist=(it,u,lab,pref)=>{
+  const seen=new Set([lab(it)]);
+  const c=shuf(u).filter(x=>{const l=lab(x);if(seen.has(l))return false;seen.add(l);return true});
+  const a=c.filter(pref),b=c.filter(x=>!pref(x));
+  const out=[...a.slice(0,2),...b.slice(0,1)];
+  for(const x of [...a.slice(2),...b.slice(1)]){if(out.length>=3)break;out.push(x)}
+  return out;
+};
+const build=(it,lab,pref)=>shuf([it,...dist(it,universe(it),lab,pref)]).map(x=>({l:lab(x),ok:x===it}));
+const pick1=a=>a[rnd(a.length)];
+const fill=it=>it.q.includes('→')?'':it.q.replace('＿',it.o[0].startsWith('（')?'':it.o[0]).replace(/\s+/g,'');
+
+function makeQ(it){
+  if(it.kind==='kana'){
+    const t=pick1(it.isK&&it.h?['k2r','r2k','h2k']:['k2r','r2k']);
+    const ex=`${it.k} 读作 ${disp(it.r)}`+(it.isK?` · 平假名 ${it.h}`:` · 片假名 ${kata(it.k)}`);
+    const name=it.isK?'片假名':'平假名';
+    if(t==='k2r')return{it,ask:'选出正确的读音',p:it.k,pj:1,opts:build(it,x=>disp(x.r),x=>sim(it,x)),say:it.k,pre:1,ex};
+    if(t==='r2k')return{it,ask:'选出对应的'+name,p:disp(it.r),opts:build(it,x=>x.k,x=>conf(it,x)||sim(it,x)),oj:1,say:it.k,pre:1,ex};
+    return{it,ask:'选出对应的片假名',p:it.h,pj:1,opts:build(it,x=>x.k,x=>conf(it,x)||sim(it,x)),oj:1,say:it.k,pre:1,ex};
+  }
+  if(it.kind==='word'){
+    const ex=`${it.k} = ${it.zh}`;
+    if(rnd(2))return{it,ask:'是什么意思？',p:it.k,pj:1,opts:build(it,x=>x.zh,()=>false),say:it.k,pre:1,ex};
+    return{it,ask:'用日语怎么说？',p:it.zh,opts:build(it,x=>x.k,x=>x.k[0]===it.k[0]||x.k.length===it.k.length),oj:1,say:it.k,ex};
+  }
+  if(it.kind==='greet'){
+    const ex=`${it.jp} = ${it.zh}`;
+    if(rnd(2))return{it,ask:'是什么意思？',p:it.jp,pj:1,opts:build(it,x=>x.zh,()=>false),say:it.jp,pre:1,ex,long:1};
+    return{it,ask:'这时该说什么？',p:it.sc,opts:build(it,x=>x.jp,()=>false),oj:1,say:it.jp,ex,long:1};
+  }
+  const f=fill(it);
+  return{it,ask:'选出正确的一项',p:it.q,pj:1,hint:it.zh,opts:shuf(it.o.map((l,i)=>({l,ok:i===0}))),oj:1,say:f||it.o[0],ex:(f?f+' ':'')+it.ex,long:1};
+}
+
+const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+
+function drawNav(){
+  const wc=wrongIds().length;
+  document.getElementById('decks').innerHTML=DECKS.map(([id,n])=>{
+    const c=id==='x'?wc:pool(id).length;
+    return `<button class="chip" data-deck="${id}" aria-pressed="${S.deck===id}">${n}<small>${c}</small></button>`;
+  }).join('');
+  const rows=document.getElementById('rows');
+  if(S.deck==='h'||S.deck==='k'){
+    const all=S.rows.size===ROWNAMES.length;
+    rows.hidden=false;
+    rows.innerHTML=`<button class="chip" data-row="*" aria-pressed="${all}">全部</button>`+ROWNAMES.map(r=>`<button class="chip jp" lang="ja" data-row="${r}" aria-pressed="${!all&&S.rows.has(r)}">${S.deck==='k'?kata(r):r}行</button>`).join('');
+  }else{rows.hidden=true;rows.innerHTML=''}
+}
+
+function sizeOf(p){const n=[...p].length;return n<=2?'xl':n<=7?'lg':'md'}
+function render(){
+  const q=S.q,n=S.round.length,done=S.picked>=0;
+  card.className=q.long?'long':'';
+  const ok=done&&q.opts[S.picked].ok;
+  const canSay=TTS&&(q.pre||done);
+  card.innerHTML=`<div class="meta"><span>第 ${S.i+1} / ${n} 题</span><span>答对 ${S.score}</span></div>
+<div class="bar"><i style="width:${(S.i+(done?1:0))/n*100}%"></i></div>
+<p class="ask">${esc(q.ask)}</p>
+<div class="stage"><div class="prompt ${sizeOf(q.p)}"${q.pj?' lang="ja"':''}>${esc(q.p)}</div>${canSay?`<button class="say" id="say" aria-label="朗读">${SPK}</button>`:''}</div>
+${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}
+<div class="opts">${q.opts.map((o,j)=>`<button class="opt${done?(o.ok?' ok':j===S.picked?' no':''):''}" data-n="${j}"${q.oj?' lang="ja"':''}${done?' disabled':''}><b>${j+1}</b><span>${esc(o.l)}</span></button>`).join('')}</div>
+<div class="fb">${done?`<p><span class="${ok?'y':'n'}">${ok?'答对了':'答错了'}</span>　<span lang="ja">${esc(q.ex)}</span></p><button class="go" id="next">${S.i+1>=n?'看成绩':'下一题'}</button>`:''}</div>`;
+  if(done){const b=document.getElementById('next');b&&b.focus({preventScroll:true})}
+}
+
+function summary(it){
+  if(it.kind==='kana')return[it.k,disp(it.r)];
+  if(it.kind==='word')return[it.k,it.zh];
+  if(it.kind==='greet')return[it.jp,it.zh];
+  return[fill(it)||it.q.replace('＿',it.o[0]),it.zh];
+}
+function end(){
+  const n=S.round.length,wc=wrongIds().length;
+  const msg=S.score===n?'全对，太棒了！':S.score>=n*.7?'不错，再刷一轮巩固一下。':'错的题已经收进错题本，多练几遍就熟了。';
+  card.className='';
+  card.innerHTML=`<div class="end"><p class="ask">本轮成绩</p><div class="score">${S.score}<small> / ${n}</small></div><p>${msg}</p>
+${S.miss.length?`<ul>${S.miss.map(id=>{const [a,b]=summary(ALL[id]);return `<li><span lang="ja">${esc(a)}</span><span>${esc(b)}</span></li>`}).join('')}</ul>`:''}
+<div class="acts"><button class="go" id="again">再来一轮</button>${wc&&S.deck!=='x'?`<button class="ghost" id="review">练错题（${wc}）</button>`:''}</div></div>`;
+  drawNav();
+  document.getElementById('again').focus({preventScroll:true});
+}
+function empty(){
+  card.className='';
+  card.innerHTML=`<div class="end"><div class="score">0</div><p>错题本是空的。答错的题会自动收进来，答对一次就减少一次。</p><div class="acts"><button class="go" data-deck="h">去练平假名</button></div></div>`;
+}
+
+function show(){
+  clearTimeout(S.timer);
+  if(S.i>=S.round.length)return end();
+  S.q=makeQ(ALL[S.round[S.i]]);S.picked=-1;render();
+  if(S.auto&&S.q.pre)speak(S.q.say);
+}
+function newRound(){
+  const p=pool(S.deck);
+  S.round=shuf(p).slice(0,10).map(x=>x.id);S.i=0;S.score=0;S.miss=[];
+  drawNav();
+  if(!S.round.length)return empty();
+  show();
+}
+function choose(j){
+  if(S.picked>=0||!S.q)return;
+  S.picked=j;const o=S.q.opts[j],id=S.q.it.id;
+  if(o.ok){S.score++;if(S.wrong[id]){S.wrong[id]--;if(!S.wrong[id])delete S.wrong[id]}}
+  else{S.miss.push(id);S.wrong[id]=Math.min(3,(S.wrong[id]||0)+1)}
+  save();render();
+  if(S.auto&&!S.q.pre)speak(S.q.say);
+  if(o.ok&&!S.q.long)S.timer=setTimeout(next,800);
+}
+function next(){clearTimeout(S.timer);if(S.picked<0)return;S.i++;show()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.deck){S.deck=t.dataset.deck;save();newRound();return}
+  if(t.dataset.row){
+    const r=t.dataset.row,all=S.rows.size===ROWNAMES.length;
+    if(r==='*')ROWNAMES.forEach(x=>S.rows.add(x));
+    else if(all){S.rows.clear();S.rows.add(r)}
+    else{S.rows.has(r)?S.rows.delete(r):S.rows.add(r);if(!S.rows.size)ROWNAMES.forEach(x=>S.rows.add(x))}
+    save();newRound();return;
+  }
+  if(t.dataset.n!==undefined)return choose(+t.dataset.n);
+  if(t.id==='next')return next();
+  if(t.id==='say')return speak(S.q&&S.q.say);
+  if(t.id==='again')return newRound();
+  if(t.id==='review'){S.deck='x';save();newRound();return}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;
+  if(e.target.tagName==='INPUT')return;
+  if(/^[1-4]$/.test(e.key)&&S.q&&S.picked<0&&card.querySelector('.opt')){choose(+e.key-1);return}
+  if(e.key==='Enter'&&S.picked>=0&&S.i<S.round.length)next();
+});
+
+const auto=document.getElementById('auto');
+if(!TTS)document.getElementById('autoWrap').hidden=true;
+auto.checked=S.auto;
+auto.addEventListener('change',()=>{S.auto=auto.checked;save();if(S.auto&&S.q&&S.q.pre&&S.picked<0)speak(S.q.say)});
+const clr=document.getElementById('clear');let armed=0;
+clr.addEventListener('click',()=>{
+  if(!armed){armed=setTimeout(()=>{armed=0;clr.textContent='清空错题本'},3000);clr.textContent='再点一次确认清空';return}
+  clearTimeout(armed);armed=0;S.wrong={};save();clr.textContent='已清空';drawNav();if(S.deck==='x')newRound();
+});
+
+window.claude?.hot?.snapshot?.(()=>({deck:S.deck,round:S.round,i:S.i,score:S.score,miss:S.miss}));
+const start=d=>{
+  if(d&&Array.isArray(d.round)&&d.round.length&&d.round.every(id=>ALL[id])&&DECKS.some(x=>x[0]===d.deck)){
+    Object.assign(S,{deck:d.deck,round:d.round,i:d.i|0,score:d.score|0,miss:d.miss||[]});drawNav();show();
+  }else newRound();
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
