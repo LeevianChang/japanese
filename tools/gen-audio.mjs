@@ -40,5 +40,5 @@ const keep = new Set(items.map(x => x.k + '.m4a'));
 let removed = 0;
 for (const f of readdirSync(dir)) if (f.endsWith('.m4a') && !keep.has(f)) { unlinkSync(path.join(dir, f)); removed++; }
 writeFileSync(path.join(dir, 'list.js'),
-  `window.JP_AUD_VOICE=${JSON.stringify(voice.replace(/\s*\(.*\)/, ''))};\nwindow.JP_AUD=new Set(${JSON.stringify(items.map(x => x.k))});\n`);
+  `window.JP_AUD_VOICE=${JSON.stringify(voice)};\nwindow.JP_AUD=new Set(${JSON.stringify(items.map(x => x.k))});\n`);
 console.log(`共 ${items.length} 段，新生成 ${made}，删除旧的 ${removed}。语音：${voice}`);
