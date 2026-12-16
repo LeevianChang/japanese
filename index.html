@@ -180,7 +180,7 @@ rt{font-size:max(.5em,9px);font-weight:500;color:var(--mut);letter-spacing:0}
   <label class="tog"><input type="checkbox" id="auto"> 出题时自动读出日语</label>
   <div class="vrow"><label>语音<select id="voice"></select></label><label>语速<select id="rate"><option value="0.75">慢</option><option value="0.9">稍慢</option><option value="1">正常</option></select></label><button class="ghost" id="try">试听</button></div>
   <p class="vinfo" id="vinfo"></p>
-  <p class="vtip" id="vtip" hidden>现在这台设备上没有高品质日语语音，听起来会比较生硬。iPhone 可以去 设置 → 辅助功能 → 朗读内容 → 声音 → 日语，下载 Kyoko 或 O-ren 的高品质版本（文件较大的那个），下载后把本页从后台划掉重开，再在上面选它。</p>
+  <p class="vtip" id="vtip" hidden>页面没认出高品质日语语音。如果在 iPhone 设置里已经下载了高品质版，但上面的列表里只有一个 Kyoko，说明 iOS 没有把高品质版开放给网页使用，网页这边没法调用。如果列表里有好几个同名的，请逐个选来试听。</p>
   </div>
   <p>罗马音用常见的平文式，斜杠后是课件里的写法（如 shi / si）。课件拗音表里的笔误已更正：ひゅ hyu、ひょ hyo、みゅ myu。课件中用平假名写的外来语（のーと、まいく…）这里按日语习惯写成片假名。</p>
   <p>发音来自设备自带的日语语音，会自动挑最自然的一个，也可以在上面手动换。错题本只保存在这台设备的浏览器里。<button class="link" id="clear">清空错题本</button></p>
@@ -316,7 +316,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:S.mode,deck:S.
 const wrongIds=()=>Object.keys(S.wrong).filter(id=>ALL[id]&&S.wrong[id]>0);
 
 const TTS='speechSynthesis' in window;
-let jaVoice=null,jaVoices=[];
+let jaVoice=null,jaVoices=[],jaKeys=[];
 const BADV=/eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|eloquence|albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|novelty/i;
 const vscore=v=>{const n=v.name+' '+v.voiceURI;let s=/^ja[-_]JP/i.test(v.lang)?5:0;
   if(/premium|高音質|高音质|プレミアム/i.test(n))s+=60;
@@ -327,9 +327,11 @@ const vscore=v=>{const n=v.name+' '+v.voiceURI;let s=/^ja[-_]JP/i.test(v.lang)?5
   if(BADV.test(n))s-=80;
   return s};
 const vlabel=v=>{const n=v.name+' '+v.voiceURI;return v.name.replace(/\s*\(.*?\)\s*$/,'')+(/premium|高音質|高音质/i.test(n)?'（高品质）':/enhanced|優化|优化|增强/i.test(n)?'（增强）':/natural|neural|online/i.test(n)?'（自然）':/compact/i.test(n)?'（标准）':'')+(BADV.test(n)?'（机械）':'')};
+const byKey=k=>(k&&jaVoices[jaKeys.indexOf(k)])||jaVoices[0]||null;
 const pickVoice=()=>{try{
   jaVoices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang)).sort((a,b)=>vscore(b)-vscore(a));
-  jaVoice=(S.voice&&jaVoices.find(v=>v.voiceURI===S.voice))||jaVoices[0]||null;
+  const seen={};jaKeys=jaVoices.map(v=>{const u=v.voiceURI||v.name;seen[u]=(seen[u]||0)+1;return seen[u]>1?u+'#'+seen[u]:u});
+  jaVoice=byKey(S.voice);
   drawVoices();
 }catch(e){}};
 const speak=t=>{if(!TTS||!t)return;try{const u=new SpeechSynthesisUtterance(yomi(t).replace(/[（）()？?～]/g,''));u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=S.rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
@@ -548,16 +550,16 @@ if(!TTS)document.getElementById('ttsBox').hidden=true;
 const vsel=document.getElementById('voice'),rsel=document.getElementById('rate');
 function drawVoices(){
   if(!vsel)return;
-  vsel.innerHTML=jaVoices.length?`<option value="">自动（${esc(jaVoices[0]?vlabel(jaVoices[0]):'')}）</option>`+jaVoices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(vlabel(v))}</option>`).join(''):'<option value="">没有日语语音</option>';
-  vsel.value=S.voice&&jaVoices.some(v=>v.voiceURI===S.voice)?S.voice:'';
-  document.getElementById('vinfo').textContent=jaVoices.length?`找到 ${jaVoices.length} 个日语语音。正在用：${jaVoice?jaVoice.name+' · '+jaVoice.voiceURI:'无'}`:'';
+  vsel.innerHTML=jaVoices.length?`<option value="">自动（${esc(jaVoices[0]?vlabel(jaVoices[0]):'')}）</option>`+(()=>{const c={},k={};jaVoices.forEach(v=>{const l=vlabel(v);c[l]=(c[l]||0)+1});return jaVoices.map(v=>{const l=vlabel(v);k[l]=(k[l]||0)+1;return `<option value="${esc(jaKeys[jaVoices.indexOf(v)])}">${esc(c[l]>1?l+' '+k[l]:l)}</option>`}).join('')})():'<option value="">没有日语语音</option>';
+  vsel.value=S.voice&&jaKeys.includes(S.voice)?S.voice:'';
+  document.getElementById('vinfo').textContent=jaVoices.length?`网页拿到 ${jaVoices.length} 个日语语音：${jaVoices.map(v=>v.name+(v.voiceURI&&v.voiceURI!==v.name?' ['+v.voiceURI+']':'')+(v.localService?'':' [在线]')).join('，')}。正在用：${jaVoice?jaVoice.name:'无'}`:'网页没拿到任何日语语音。';
   document.getElementById('vtip').hidden=!jaVoices.length?false:vscore(jaVoices[0])>=40;
 }
 if(TTS){
   pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){try{speechSynthesis.onvoiceschanged=pickVoice}catch(e2){}}
   setTimeout(pickVoice,600);
   rsel.value=String(S.rate);
-  vsel.addEventListener('change',()=>{S.voice=vsel.value;jaVoice=(S.voice&&jaVoices.find(v=>v.voiceURI===S.voice))||jaVoices[0]||null;save();drawVoices();speak('はじめまして。よろしくおねがいします。')});
+  vsel.addEventListener('change',()=>{S.voice=vsel.value;jaVoice=byKey(S.voice);save();drawVoices();speak('はじめまして。よろしくおねがいします。')});
   rsel.addEventListener('change',()=>{S.rate=+rsel.value;save();speak('はじめまして。よろしくおねがいします。')});
   document.getElementById('try').addEventListener('click',()=>speak('はじめまして。よろしくおねがいします。'));
 }
