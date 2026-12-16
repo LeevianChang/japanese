@@ -118,7 +118,10 @@ rt{font-size:max(.5em,9px);font-weight:500;color:var(--mut);letter-spacing:0}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .wd,.ln{font:inherit;color:var(--ink);background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:44px}
 .wd .k{font-size:21px;font-weight:700}
-.wd span:last-child{color:var(--mut);font-size:15px}
+.wd span:last-child,.wd .k+span{color:var(--mut);font-size:15px}
+.wd .pos{align-self:flex-start;margin-top:4px;font-size:12px;line-height:1;padding:3px 7px;border-radius:999px;background:#fff;color:var(--mut);border:1px solid var(--line)}
+.cnt{font-size:13px;font-weight:400;color:var(--mut);margin-left:4px}
+.fb small{font-size:12px;color:var(--mut)}
 .lines{display:grid;gap:8px}
 .gr{display:grid;gap:6px;margin-bottom:8px}
 .gx{display:grid;gap:6px;margin-left:12px;padding-left:10px;border-left:2px solid var(--line)}
@@ -164,7 +167,7 @@ rt{font-size:max(.5em,9px);font-weight:500;color:var(--mut);letter-spacing:0}
     </svg>
     <div class="wrap">
       <h1>日语学习</h1>
-      <p>第一～三课 · 五十音 · 打招呼 · 基础语法</p>
+      <p>第一～三课 · 五十音 · 打招呼 · 单词 · 语法</p>
     </div>
   </div>
   <div class="bar0"><div class="wrap">
@@ -196,11 +199,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const FURI={台湾人:'たいわんじん',台湾:'たいわん',日本人:'にほんじん',日本語:'にほんご',日本:'にほん',鈴木:'すずき',何:'なん',切符:'きっぷ',誕生日:'たんじょうび',映画:'えいが',使:'つか',時:'じ',起:'お',公園:'こうえん',遊:'あそ',友達:'ともだち',会:'あ',行:'い',来:'き',電車:'でんしゃ',帰:'かえ',飲:'の',犬:'いぬ',部屋:'へや',椅子:'いす',昨日:'きのう',明日:'あした',服:'ふく',買:'か',私:'わたし',本:'ほん',彼女:'かのじょ',彼氏:'かれし',彼:'かれ',貸:'か',借:'か',先生:'せんせい',習:'なら',教:'おし',好:'す',嫌:'きら',得意:'とくい',苦手:'にがて',上手:'じょうず',下手:'へた',神戸:'こうべ',酒:'さけ',料理:'りょうり',物:'もの',田中:'たなか',学生:'がくせい',山田:'やまだ',会社員:'かいしゃいん',教室:'きょうしつ',方:'かた',駅:'えき',勉強:'べんきょう',名前:'なまえ',今日:'きょう',東京:'とうきょう',富士山:'ふじさん',山:'やま',毎朝:'まいあさ',図書館:'としょかん',読:'よ',学校:'がっこう',週末:'しゅうまつ',机:'つくえ',上:'うえ',野菜:'やさい',母:'はは',歌:'うた',花:'はな',土産:'みやげ',父:'ちち',時計:'とけい',姉:'あね',傘:'かさ',子:'こ',英語:'えいご',兄:'あに',金:'かね',天気:'てんき',部長:'ぶちょう',寒:'さむ',寝:'ね',元気:'げんき',落:'お',手伝:'てつだ',大丈夫:'だいじょうぶ',王:'おう',書類:'しょるい',三年:'さんねん',林:'はやし',来月:'らいげつ',結婚:'けっこん',早:'はや',先:'さき',失礼:'しつれい',食:'た',気:'き',会社:'かいしゃ',忘:'わす'};
 const KJ=/[\u3400-\u9fff々]+/g;
 const rdg=(m,nx)=>m==='何'?(/^[でのとだ]/.test(nx)?'なん':'なに'):FURI[m];
-const rb=s=>esc(s).replace(KJ,(m,o,t)=>{const r=rdg(m,t.slice(o+m.length));return r?`<ruby>${m}<rt>${r}</rt></ruby>`:m});
+const BR=/([\u3400-\u9fff々]+)\[([^\]]+)\]/g;
+const rdx=s=>String(s).replace(BR,'$2');
+const plain=s=>String(s).replace(/\[[^\]]*\]/g,'');
+const rb=s=>String(s).includes('[')?esc(s).replace(BR,'<ruby>$1<rt>$2</rt></ruby>'):esc(s).replace(KJ,(m,o,t)=>{const r=rdg(m,t.slice(o+m.length));return r?`<ruby>${m}<rt>${r}</rt></ruby>`:m});
 const yomi=s=>String(s).replace(KJ,(m,o,t)=>rdg(m,t.slice(o+m.length))||m);
 const hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const AMB=new Set(['何','明日','今日','方','私','日本','日本語','日本人','物']);
-const sayText=t=>String(t).replace(KJ,(m,o,x)=>AMB.has(m)?rdg(m,x.slice(o+m.length)):m).replace(/\s*→\s*/g,'、').replace(/[（）()～]/g,'').replace(/\s+/g,'').trim();
+const sayText=t=>rdx(t).replace(KJ,(m,o,x)=>AMB.has(m)?rdg(m,x.slice(o+m.length)):m).replace(/\s*→\s*/g,'、').replace(/[（）()～]/g,'').replace(/\s+/g,'').trim();
 const hkey=t=>{let h=5381;for(const c of hira(sayText(t)))h=(h*33+c.codePointAt(0))>>>0;return h.toString(36)};
 const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
 const parse=s=>s.split(' ').map(t=>{const m=t.match(/^([^a-z]+)([a-z]+)$/);return[m[1],m[2]]});
@@ -298,8 +304,17 @@ const GRAM=[
 ['（私は）日本語が ＿ です。','我不擅长日语。',['苦手','得意','上手','好き'],'苦手 = 不擅长；得意 = 擅长。'],
 ['彼はテニスが ＿ です。','他网球打得很厉害。',['上手','下手','苦手','嫌い'],'上手 = 厉害（多用来夸别人）。']];
 
-const DECKS=[['h','平假名'],['k','片假名'],['d','浊音·拗音'],['w','单词'],['g','打招呼'],['m','语法'],['x','错题本']];
-const BY={h:[],k:[],d:[],w:[],g:[],m:[]};
+const VOC=[
+[['わたし','我','代词'],['あなた','你','代词'],['台湾[たいわん]','台湾','名词'],['台湾人[たいわんじん]','台湾人','名词'],['日本[にほん]','日本','名词'],['日本人[にほんじん]','日本人','名词'],['～さん','～先生、～小姐（称呼别人，不能用在自己身上）','后缀'],['先生[せんせい]','老师','名词'],['学生[がくせい]','学生','名词'],['会社員[かいしゃいん]','公司职员','名词'],['はい','是、对','应答'],['いいえ','不、不是','应答'],['そうです','是的、没错','应答'],['ちがいます','不对、不是','应答']],
+[['これ','这个（离我近的东西）','指示词'],['それ','那个（离你近的东西）','指示词'],['あれ','那个（离两人都远的东西）','指示词'],['どれ','哪一个','指示词'],['この','这个～（后面接名词）','指示词'],['その','那个～（离你近，后面接名词）','指示词'],['あの','那个～（远处，后面接名词）','指示词'],['どの','哪个～（后面接名词）','指示词'],['ここ','这里','指示词'],['そこ','那里（离你近）','指示词'],['あそこ','那里（离两人都远）','指示词'],['どこ','哪里','疑问词','where'],['わたしたち','我们','代词'],['切符[きっぷ]','车票','名词'],['デパート','百货公司','名词'],['車[くるま]','车、汽车','名词'],['かばん','包','名词'],['傘[かさ]','伞','名词'],['神戸[こうべ]','神户（日本城市）','名词'],['駅[えき]','车站','名词'],['トイレ','厕所','名词'],['かぎ','钥匙','名词'],['バイク','摩托车','名词'],['本[ほん]','书','名词'],['教室[きょうしつ]','教室','名词']],
+[['どちら','哪边、哪里（礼貌）','疑问词','where'],['だれ','谁','疑问词','who'],['どなた','哪位（礼貌）','疑问词','who'],['いつ','什么时候','疑问词'],['いくら','多少钱','疑问词'],['何[なに]','什么（后面接 で・の・と・だ 时读 なん）','疑问词'],['どんな','什么样的～','疑问词'],['どうやって','怎么（做）','疑问词'],['どうして','为什么','疑问词','why'],['なんで','为什么（口语）','疑问词','why'],['彼[かれ]','他','代词'],['方[かた]','位（指人，礼貌）','名词'],['名前[なまえ]','名字','名词'],['誕生日[たんじょうび]','生日','名词'],['コップ','杯子','名词'],['映画[えいが]','电影','名词'],['使[つか]います','使用','动词'],['勉強[べんきょう]します','学习','动词'],['結婚式[けっこんしき]','婚礼','名词']],
+[['おいしい','好吃','い形容词'],['やすい','便宜','い形容词'],['かわいい','可爱','い形容词'],['さむい','冷','い形容词'],['いい','好','い形容词'],['かっこいい','帅、酷','い形容词'],['にぎやか','热闹','な形容词'],['げんき','有精神、身体好','な形容词'],['べんり','方便','な形容词'],['きれい','漂亮、干净（以い结尾，但是な形容词）','な形容词'],['ゆうめい','有名（以い结尾，但是な形容词）','な形容词'],['とても','很、非常','副词'],['今日[きょう]','今天','名词'],['彼女[かのじょ]','她；女朋友','代词'],['人[ひと]','人','名词'],['パン','面包','名词'],['レストラン','餐厅','名词'],['ホテル','酒店、饭店','名词'],['まち','城市、街道','名词'],['ばしょ','地方、场所','名词'],['時計[とけい]','手表、钟','名词'],['東京[とうきょう]','东京','名词'],['富士山[ふじさん]','富士山','名词'],['山[やま]','山','名词']],
+[['起[お]きます','起床','动词'],['寝[ね]ます','睡觉','动词'],['遊[あそ]びます','玩','动词'],['会[あ]います','见面（对象用 に）','动词'],['行[い]きます','去','动词'],['来[き]ます','来','动词'],['帰[かえ]ります','回家、回去','动词'],['歩[ある]いて','走着、步行','动词'],['食[た]べます','吃','动词'],['飲[の]みます','喝','动词'],['吸[す]います','吸（烟）','动词'],['買[か]います','买','动词'],['見[み]ます','看','动词'],['聞[き]きます','听','动词'],['書[か]きます','写','动词'],['読[よ]みます','读、看（书）','动词'],['撮[と]ります','拍（照片）','动词'],['します','做','动词'],['います','有、在（人、动物）','动词'],['あります','有、在（东西、植物）','动词'],['六時[ろくじ]','六点','名词'],['毎朝[まいあさ]','每天早上','名词'],['朝[あさ]','早上','名词'],['明日[あした]','明天','名词'],['昨日[きのう]','昨天','名词'],['週末[しゅうまつ]','周末','名词'],['公園[こうえん]','公园','名词'],['友達[ともだち]','朋友','名词'],['電車[でんしゃ]','电车','名词'],['バス','公交车、大巴','名词'],['学校[がっこう]','学校','名词'],['図書館[としょかん]','图书馆','名词'],['朝[あさ]ごはん','早饭','名词'],['ビール','啤酒','名词'],['お酒[さけ]','酒','名词'],['タバコ','烟','名词'],['服[ふく]','衣服','名词'],['テレビ','电视','名词'],['音楽[おんがく]','音乐','名词'],['手紙[てがみ]','信','名词'],['写真[しゃしん]','照片','名词'],['散歩[さんぽ]','散步','名词'],['テニス','网球','名词'],['犬[いぬ]','狗','名词'],['ねこ','猫','名词'],['椅子[いす]','椅子','名词'],['部屋[へや]','房间','名词'],['テーブル','桌子','名词'],['机[つくえ]','书桌','名词'],['上[うえ]','上面','名词'],['自動販売機[じどうはんばいき]','自动售货机','名词']],
+[['好[す]き','喜欢','な形容词'],['嫌[きら]い','不喜欢、讨厌','な形容词'],['得意[とくい]','擅长（说自己）','な形容词'],['苦手[にがて]','不擅长；怕','な形容词'],['上手[じょうず]','厉害、做得好（多用来夸别人）','な形容词'],['下手[へた]','不会、很差','な形容词'],['からい','辣','い形容词'],['料理[りょうり]','菜；做饭','名词'],['日本語[にほんご]','日语','名词'],['野菜[やさい]','蔬菜','名词'],['歌[うた]','歌','名词'],['母[はは]','妈妈（说自己的）','名词']],
+[['あげます','给（别人）、送','动词'],['もらいます','收到、得到','动词'],['くれます','（别人）给我','动词'],['プレゼント','礼物','名词'],['彼氏[かれし]','男朋友','名词'],['花[はな]','花','名词'],['お土産[みやげ]','特产、伴手礼','名词'],['父[ちち]','爸爸（说自己的）','名词'],['姉[あね]','姐姐（说自己的）','名词'],['ケーキ','蛋糕','名词']],
+[['貸[か]します','借出（借给别人）','动词'],['借[か]ります','借入（从别人那里借）','动词'],['教[おし]えます','教','动词'],['習[なら]います','学（跟别人学）','动词'],['ペン','笔','名词'],['兄[あに]','哥哥（说自己的）','名词'],['お金[かね]','钱','名词'],['ピアノ','钢琴','名词'],['子[こ]ども','孩子','名词'],['英語[えいご]','英语','名词']]];
+const DECKS=[['h','平假名'],['k','片假名'],['d','浊音·拗音'],['w','单词'],['g','打招呼'],['v','第三课单词'],['m','语法'],['x','错题本']];
+const BY={h:[],k:[],d:[],w:[],g:[],v:[],m:[]};
 for(const [rn,s] of ROWS)for(const [k,r] of parse(s)){
   BY.h.push({id:'h:'+k,deck:'h',kind:'kana',k,r,row:rn,isK:false});
   BY.k.push({id:'k:'+kata(k),deck:'k',kind:'kana',k:kata(k),h:k,r,row:rn,isK:true});
@@ -310,6 +325,7 @@ for(const [k,r] of parse(DY)){
 }
 for(const t of WORDS.split('|')){const [k,zh]=t.split(' ');BY.w.push({id:'w:'+k,deck:'w',kind:'word',k,zh})}
 GREET.forEach(([jp,zh,sc],i)=>BY.g.push({id:'g:'+jp,deck:'g',kind:'greet',jp,zh,sc,gx:GX[i]}));
+VOC.forEach((g,i)=>g.forEach(([k,zh,pos,syn])=>BY.v.push({id:'v:'+k,deck:'v',kind:'vocab',k,zh,pos,syn,gp:i+1})));
 const GP=[1,1,1,1,2,2,2,3,3,3,5,5,5,5,5,5,5,5,5,5,4,4,4,4,4,5,5,7,7,7,8,8,6,6,6];
 GRAM.forEach(([q,zh,o,ex],i)=>BY.m.push({id:'m:'+i,deck:'m',kind:'gram',q,zh,o,ex,gp:GP[i]}));
 const ALL={};for(const d in BY)for(const it of BY[d])ALL[it.id]=it;
@@ -357,11 +373,12 @@ window.jpSayAll=()=>{
 };
 
 const card=document.getElementById('card');
-const pool=d=>d==='x'?wrongIds().map(id=>ALL[id]):(d==='h'||d==='k')?BY[d].filter(x=>S.rows.has(x.row)):d==='m'&&S.gp?BY.m.filter(x=>x.gp===S.gp):BY[d];
+const pool=d=>d==='x'?wrongIds().map(id=>ALL[id]):(d==='h'||d==='k')?BY[d].filter(x=>S.rows.has(x.row)):(d==='m'||d==='v')&&S.gp?BY[d].filter(x=>x.gp===S.gp):BY[d];
 const sim=(a,b)=>a.r[0]===b.r[0]||a.r.slice(-1)===b.r.slice(-1);
 const conf=(a,b)=>CONF.some(g=>g.includes(a.k[0])&&g.includes(b.k[0]));
 const universe=it=>{
   let u=BY[it.deck];
+  if(it.syn)u=u.filter(x=>x===it||x.syn!==it.syn);
   if(it.kind==='kana'){u=u.filter(x=>x.isK===it.isK);if(it.deck!=='d'){const f=u.filter(x=>S.rows.has(x.row));if(f.length>=6)u=f}}
   return u;
 };
@@ -390,6 +407,16 @@ function makeQ(it){
     const ex=`${it.k} = ${it.zh}`;
     if(rnd(2))return{it,ask:'是什么意思？',p:it.k,pj:1,opts:build(it,x=>x.zh,()=>false),say:it.k,pre:1,ex};
     return{it,ask:'用日语怎么说？',p:it.zh,opts:build(it,x=>x.k,x=>x.k[0]===it.k[0]||x.k.length===it.k.length),oj:1,say:it.k,ex};
+  }
+  if(it.kind==='vocab'){
+    const hk=it.k.includes('['),rd=rdx(it.k),exh=`${rb(it.k)}${hk?'（'+esc(rd)+'）':''} = ${esc(it.zh)}　<small>${esc(it.pos)}</small>`;
+    const t=pick1(hk?['m','s','r','r']:['m','s']);
+    const lng=o=>o.some(x=>[...x.l].length>6)?1:0;
+    let o;
+    if(t==='m'){o=build(it,x=>x.zh,x=>x.pos===it.pos);return{it,ask:'是什么意思？',p:it.k,pj:1,opts:o,say:it.k,pre:1,exh,long:lng(o)}}
+    if(t==='s'){o=build(it,x=>x.k,x=>x.pos===it.pos);return{it,ask:'用日语怎么说？',p:it.zh,opts:o,oj:1,say:it.k,exh,long:lng(o)}}
+    o=build(it,x=>rdx(x.k),x=>x.k.includes('[')&&Math.abs(rdx(x.k).length-rd.length)<=1);
+    return{it,ask:'汉字怎么读？',p:plain(it.k),pj:1,nr:1,opts:o,oj:1,say:it.k,exh,long:lng(o)};
   }
   if(it.kind==='greet'){
     const ex=`${it.jp} = ${it.zh}`;
@@ -446,6 +473,7 @@ function learn(){
   }
   else if(d==='w')h=`<h2>第一课单词 <span class="lv">N5</span></h2><p class="tip">点卡片听发音。</p>`+WGROUPS.map(([t,tip,a,b])=>`<h3>${t}</h3><p class="tip">${tip}</p><div class="words">${BY.w.slice(a,b).map(x=>`<button class="wd" data-say="${esc(x.k)}"><span class="k" lang="ja">${esc(x.k)}</span><span>${esc(x.zh)}${ACC[x.k]?' · 重音在'+ACC[x.k]:''}</span></button>`).join('')}</div>`).join('');
   else if(d==='g')h=`<h2>第二课 打招呼 <span class="lv">N5</span></h2><p class="tip">点一行听发音。灰色括号里的部分加上会更礼貌，对长辈、上司和不熟的人要说完整。小字是使用场景，下面缩进的是对话例句，A 和 B 是两个人。</p><div class="lines">${BY.g.map(x=>`<div class="gr">${line(x.jp,x.zh,x.sc)}<div class="gx">${x.gx.map(([w,a,b])=>`<button class="ln sm" data-say="${esc(a)}"><span class="k" lang="ja">${w?`<em>${w}</em>`:''}${rb(a)}</span><span>${esc(b)}</span></button>`).join('')}</div></div>`).join('')}</div>`;
+  else if(d==='v')h=`<h2>第三课单词</h2><p class="tip">按语法点分组，点卡片听发音，汉字上面的小字是读音。刷题时会考意思和日语说法，有汉字的词还会考读音。</p>`+VOC.map((g,i)=>[g,i]).filter(([g,i])=>!S.gp||i+1===S.gp).map(([g,i])=>`<h3>${'①②③④⑤⑥⑦⑧'[i]} ${GPN[i]} <small class="cnt">${g.length} 个</small></h3><div class="words">${BY.v.filter(x=>x.gp===i+1).map(x=>`<button class="wd" data-say="${esc(x.k)}"><span class="k" lang="ja">${rb(x.k)}</span><span>${esc(x.zh)}</span><small class="pos">${esc(x.pos)}</small></button>`).join('')}</div>`).join('');
   else if(d==='m')h=`<h2>第三课 基础语法</h2><p class="tip">每个语法点后面的例句可以点着听。标签是 JLPT 级别，N5 最基础，N1 最难。</p>`+NOTES.map((n,i)=>[n,LV[i]]).filter((x,i)=>!S.gp||i+1===S.gp).map(([n,lv])=>`<h3>${rb(n.t)} ${lvTag(lv)}</h3>${lv.length>1?`<p class="tip">${rb(lv[lv.length-1])}</p>`:''}${rules(n.r)}${table(n.tb)}<div class="lines">${n.ex.map(([a,b])=>line(a,b)).join('')}</div>`).join('');
   else{
     const w=wrongIds();
@@ -458,7 +486,7 @@ function learn(){
 function toTop(){const t=card.getBoundingClientRect().top;if(t<0)window.scrollTo({top:window.scrollY+t-12})}
 function go(){drawNav();if(S.mode==='learn')learn();else newRound();toTop()}
 
-const LESSONS=[['1','第一课','五十音',['h','k','d','w']],['2','第二课','打招呼',['g']],['3','第三课','基础语法',['m']],['x','错题本','',['x']]];
+const LESSONS=[['1','第一课','五十音',['h','k','d','w']],['2','第二课','打招呼',['g']],['3','第三课','单词·语法',['v','m']],['x','错题本','',['x']]];
 const GPN=['句型','指示词','疑问词','形容词','动词·助词','喜欢·擅长','送和收','借和学'];
 const lessonOf=d=>LESSONS.find(l=>l[3].includes(d));
 function drawNav(){
@@ -467,16 +495,17 @@ function drawNav(){
   document.getElementById('lessons').innerHTML=LESSONS.map(l=>`<button class="les" data-les="${l[0]}" aria-pressed="${l===cur}"><small>${l[1]}</small><b>${l[0]==='x'?wc+' 题':l[2]}</b></button>`).join('');
   const subs=document.getElementById('subs');
   if(cur[0]==='1')subs.innerHTML=cur[3].map(id=>`<button class="chip" data-deck="${id}" aria-pressed="${S.deck===id}">${DECKS.find(d=>d[0]===id)[1]}<small>${BY[id].length}</small></button>`).join('');
-  else if(cur[0]==='3')subs.innerHTML=`<button class="chip" data-gp="0" aria-pressed="${!S.gp}">全部</button>`+GPN.map((n,i)=>`<button class="chip" data-gp="${i+1}" aria-pressed="${S.gp===i+1}">${'①②③④⑤⑥⑦⑧'[i]} ${n}</button>`).join('');
+  else if(cur[0]==='3')subs.innerHTML=[['v','单词'],['m','语法']].map(([id,n])=>`<button class="chip" data-deck="${id}" aria-pressed="${S.deck===id}">${n}<small>${pool(id).length}</small></button>`).join('');
   else subs.innerHTML='';
   const rows=document.getElementById('rows');
-  if(S.mode==='quiz'&&(S.deck==='h'||S.deck==='k')){
+  if(cur[0]==='3')rows.innerHTML=`<button class="chip" data-gp="0" aria-pressed="${!S.gp}">全部</button>`+GPN.map((n,i)=>`<button class="chip" data-gp="${i+1}" aria-pressed="${S.gp===i+1}">${'①②③④⑤⑥⑦⑧'[i]} ${n}</button>`).join('');
+  else if(S.mode==='quiz'&&(S.deck==='h'||S.deck==='k')){
     const all=S.rows.size===ROWNAMES.length;
     rows.innerHTML=`<button class="chip" data-row="*" aria-pressed="${all}">全部行</button>`+ROWNAMES.map(r=>`<button class="chip jp" lang="ja" data-row="${r}" aria-pressed="${!all&&S.rows.has(r)}">${S.deck==='k'?kata(r):r}行</button>`).join('');
   }else rows.innerHTML='';
 }
 
-function sizeOf(p){const n=[...p].length;return n<=2?'xl':n<=7?'lg':'md'}
+function sizeOf(p){const n=[...plain(p)].length;return n<=2?'xl':n<=7?'lg':'md'}
 function render(){
   const q=S.q,n=S.round.length,done=S.picked>=0;
   card.className=q.long?'long':'';
@@ -485,16 +514,16 @@ function render(){
   card.innerHTML=`<div class="meta"><span>第 ${S.i+1} / ${n} 题</span><span>答对 ${S.score}</span></div>
 <div class="bar"><i style="width:${(S.i+(done?1:0))/n*100}%"></i></div>
 <p class="ask">${esc(q.ask)}${q.it.kind==='gram'?' '+lvTag(LV[q.it.gp-1]):''}</p>
-<div class="stage"><div class="prompt ${sizeOf(q.p)}"${q.pj?' lang="ja"':''}>${q.pj?rb(q.p):esc(q.p)}</div>${canSay?`<button class="say" id="say" aria-label="朗读">${SPK}</button>`:''}</div>
+<div class="stage"><div class="prompt ${sizeOf(q.p)}"${q.pj?' lang="ja"':''}>${q.pj&&!q.nr?rb(q.p):esc(q.p)}</div>${canSay?`<button class="say" id="say" aria-label="朗读">${SPK}</button>`:''}</div>
 ${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}
 <div class="opts">${q.opts.map((o,j)=>`<button class="opt${done?(o.ok?' ok':j===S.picked?' no':''):''}" data-n="${j}"${q.oj?' lang="ja"':''}${done?' disabled':''}><b>${j+1}</b><span>${q.oj?rb(o.l):esc(o.l)}</span></button>`).join('')}</div>
-<div class="fb">${done?`<p><span class="${ok?'y':'n'}">${ok?'答对了':'答错了'}</span>　<span lang="ja">${q.it.kind==='gram'?rb(q.ex):esc(q.ex)}</span></p><button class="go" id="next">${S.i+1>=n?'看成绩':'下一题'}</button>`:''}</div>`;
+<div class="fb">${done?`<p><span class="${ok?'y':'n'}">${ok?'答对了':'答错了'}</span>　<span lang="ja">${q.exh||(q.it.kind==='gram'?rb(q.ex):esc(q.ex))}</span></p><button class="go" id="next">${S.i+1>=n?'看成绩':'下一题'}</button>`:''}</div>`;
   if(done){const b=document.getElementById('next');b&&b.focus({preventScroll:true})}
 }
 
 function summary(it){
   if(it.kind==='kana')return[it.k,disp(it.r)];
-  if(it.kind==='word')return[it.k,it.zh];
+  if(it.kind==='word'||it.kind==='vocab')return[it.k,it.zh];
   if(it.kind==='greet')return[it.jp,it.zh];
   return[fill(it)||it.q.replace('＿',it.o[0]),it.zh];
 }
