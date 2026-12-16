@@ -92,6 +92,7 @@ footer p{margin:8px 0}
 .vrow select{font:inherit;font-size:15px;min-height:40px;max-width:200px;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .vrow .ghost{min-height:40px;padding:6px 16px}
 .vtip{font-size:14px}
+.vinfo{font-size:12px;color:var(--mut);margin:0 0 6px;overflow-wrap:anywhere}
 .link{font:inherit;background:none;border:0;color:var(--red);padding:8px 0;cursor:pointer;text-decoration:underline}
 .seg{display:inline-flex;background:rgba(255,255,255,.12);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{font:inherit;font-size:16px;font-weight:700;min-height:40px;padding:0 24px;border:0;border-radius:9px;background:transparent;color:#c9d0f2;cursor:pointer}
@@ -178,6 +179,7 @@ rt{font-size:max(.5em,9px);font-weight:500;color:var(--mut);letter-spacing:0}
   <div id="ttsBox">
   <label class="tog"><input type="checkbox" id="auto"> 出题时自动读出日语</label>
   <div class="vrow"><label>语音<select id="voice"></select></label><label>语速<select id="rate"><option value="0.75">慢</option><option value="0.9">稍慢</option><option value="1">正常</option></select></label><button class="ghost" id="try">试听</button></div>
+  <p class="vinfo" id="vinfo"></p>
   <p class="vtip" id="vtip" hidden>现在这台设备上没有高品质日语语音，听起来会比较生硬。iPhone 可以去 设置 → 辅助功能 → 朗读内容 → 声音 → 日语，下载 Kyoko 或 O-ren 的高品质版本（文件较大的那个），下载后把本页从后台划掉重开，再在上面选它。</p>
   </div>
   <p>罗马音用常见的平文式，斜杠后是课件里的写法（如 shi / si）。课件拗音表里的笔误已更正：ひゅ hyu、ひょ hyo、みゅ myu。课件中用平假名写的外来语（のーと、まいく…）这里按日语习惯写成片假名。</p>
@@ -324,7 +326,7 @@ const vscore=v=>{const n=v.name+' '+v.voiceURI;let s=/^ja[-_]JP/i.test(v.lang)?5
   if(/o-ren|kyoko|hattori|nanami|keita|ayumi|haruka|ichiro|sayaka|mizuki|takumi/i.test(n))s+=20;
   if(BADV.test(n))s-=80;
   return s};
-const vlabel=v=>{const n=v.name+' '+v.voiceURI;return v.name.replace(/\s*\(.*?\)\s*$/,'')+(/premium|高音質|高音质/i.test(n)?'（高品质）':/enhanced|優化|优化|增强/i.test(n)?'（增强）':/natural|neural|online/i.test(n)?'（自然）':'')+(BADV.test(n)?'（机械）':'')};
+const vlabel=v=>{const n=v.name+' '+v.voiceURI;return v.name.replace(/\s*\(.*?\)\s*$/,'')+(/premium|高音質|高音质/i.test(n)?'（高品质）':/enhanced|優化|优化|增强/i.test(n)?'（增强）':/natural|neural|online/i.test(n)?'（自然）':/compact/i.test(n)?'（标准）':'')+(BADV.test(n)?'（机械）':'')};
 const pickVoice=()=>{try{
   jaVoices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang)).sort((a,b)=>vscore(b)-vscore(a));
   jaVoice=(S.voice&&jaVoices.find(v=>v.voiceURI===S.voice))||jaVoices[0]||null;
@@ -548,13 +550,14 @@ function drawVoices(){
   if(!vsel)return;
   vsel.innerHTML=jaVoices.length?`<option value="">自动（${esc(jaVoices[0]?vlabel(jaVoices[0]):'')}）</option>`+jaVoices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(vlabel(v))}</option>`).join(''):'<option value="">没有日语语音</option>';
   vsel.value=S.voice&&jaVoices.some(v=>v.voiceURI===S.voice)?S.voice:'';
+  document.getElementById('vinfo').textContent=jaVoices.length?`找到 ${jaVoices.length} 个日语语音。正在用：${jaVoice?jaVoice.name+' · '+jaVoice.voiceURI:'无'}`:'';
   document.getElementById('vtip').hidden=!jaVoices.length?false:vscore(jaVoices[0])>=40;
 }
 if(TTS){
   pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){try{speechSynthesis.onvoiceschanged=pickVoice}catch(e2){}}
   setTimeout(pickVoice,600);
   rsel.value=String(S.rate);
-  vsel.addEventListener('change',()=>{S.voice=vsel.value;jaVoice=(S.voice&&jaVoices.find(v=>v.voiceURI===S.voice))||jaVoices[0]||null;save();speak('はじめまして。よろしくおねがいします。')});
+  vsel.addEventListener('change',()=>{S.voice=vsel.value;jaVoice=(S.voice&&jaVoices.find(v=>v.voiceURI===S.voice))||jaVoices[0]||null;save();drawVoices();speak('はじめまして。よろしくおねがいします。')});
   rsel.addEventListener('change',()=>{S.rate=+rsel.value;save();speak('はじめまして。よろしくおねがいします。')});
   document.getElementById('try').addEventListener('click',()=>speak('はじめまして。よろしくおねがいします。'));
 }
