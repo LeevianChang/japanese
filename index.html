@@ -207,7 +207,7 @@ const yomi=s=>String(s).replace(KJ,(m,o,t)=>rdg(m,t.slice(o+m.length))||m);
 const hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const AMB=new Set(['何','明日','今日','方','私','日本','日本語','日本人','物']);
 const sayText=t=>rdx(t).replace(KJ,(m,o,x)=>AMB.has(m)?rdg(m,x.slice(o+m.length)):m).replace(/\s*→\s*/g,'、').replace(/[（）()～]/g,'').replace(/\s+/g,'').trim();
-const hkey=t=>{let h=5381;for(const c of hira(sayText(t)))h=(h*33+c.codePointAt(0))>>>0;return h.toString(36)};
+const hkey=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of hira(sayText(t))){const n=c.codePointAt(0);a=Math.imul(a^n,2654435761);b=Math.imul(b^n,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
 const parse=s=>s.split(' ').map(t=>{const m=t.match(/^([^a-z]+)([a-z]+)$/);return[m[1],m[2]]});
 const ALT={shi:'si',chi:'ti',tsu:'tu',ji:'zi',n:'nn'};
@@ -366,10 +366,10 @@ const speak=t=>{
   ttsSpeak(t);
 };
 window.jpSayAll=()=>{
-  const out=new Map(),add=t=>{if(t)out.set(hkey(t),sayText(t))};
+  const out=new Map(),add=t=>{if(t)out.set(hira(sayText(t)),[hkey(t),sayText(t)])};
   for(const d in BY)for(const it of BY[d]){add(it.k);add(it.jp);if(it.kind==='gram'){add(fill(it)||it.o[0]);add(fill(it)||it.q.replace('＿',it.o[0]))}if(it.gx)it.gx.forEach(x=>add(x[1]))}
   NOTES.forEach(n=>n.ex.forEach(e=>add(e[0])));add('はじめまして。よろしくおねがいします。');
-  return [...out].map(([k,t])=>({k,t}));
+  return [...out.values()].map(([k,t])=>({k,t}));
 };
 
 const card=document.getElementById('card');

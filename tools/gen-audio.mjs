@@ -23,6 +23,11 @@ const win = {};
 const fakeGlobals = {window: win, document: stub(), localStorage: {getItem: () => null, setItem() {}}, Audio: function () {}, SpeechSynthesisUtterance: function () {}};
 new Function(...Object.keys(fakeGlobals), code)(...Object.values(fakeGlobals));
 const items = win.jpSayAll();
+const seen = new Map();
+for (const {k, t} of items) {
+  if (seen.has(k)) { console.error(`文件名冲突：「${seen.get(k)}」和「${t}」都是 ${k}`); process.exit(1); }
+  seen.set(k, t);
+}
 
 const dir = path.join(root, 'audio');
 mkdirSync(dir, {recursive: true});
