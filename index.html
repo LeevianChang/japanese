@@ -87,6 +87,11 @@ footer .wrap{max-width:720px}
 footer p{margin:8px 0}
 .tog{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px;cursor:pointer}
 .tog input{width:20px;height:20px;accent-color:var(--red)}
+.vrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px}
+.vrow label{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ink)}
+.vrow select{font:inherit;font-size:15px;min-height:40px;max-width:200px;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.vrow .ghost{min-height:40px;padding:6px 16px}
+.vtip{font-size:14px}
 .link{font:inherit;background:none;border:0;color:var(--red);padding:8px 0;cursor:pointer;text-decoration:underline}
 .seg{display:inline-flex;background:rgba(255,255,255,.12);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{font:inherit;font-size:16px;font-weight:700;min-height:40px;padding:0 24px;border:0;border-radius:9px;background:transparent;color:#c9d0f2;cursor:pointer}
@@ -170,9 +175,13 @@ rt{font-size:max(.5em,9px);font-weight:500;color:var(--mut);letter-spacing:0}
 </header>
 <main><section id="card" aria-live="polite"><p class="ask">加载中…</p></section></main>
 <footer><div class="wrap">
-  <label class="tog" id="autoWrap"><input type="checkbox" id="auto"> 出题时自动读出日语</label>
+  <div id="ttsBox">
+  <label class="tog"><input type="checkbox" id="auto"> 出题时自动读出日语</label>
+  <div class="vrow"><label>语音<select id="voice"></select></label><label>语速<select id="rate"><option value="0.75">慢</option><option value="0.9">稍慢</option><option value="1">正常</option></select></label><button class="ghost" id="try">试听</button></div>
+  <p class="vtip" id="vtip" hidden>现在这台设备上没有高品质日语语音，听起来会比较生硬。iPhone 可以去 设置 → 辅助功能 → 朗读内容 → 声音 → 日语，下载 Kyoko 或 O-ren 的高品质版本（文件较大的那个），下载后把本页从后台划掉重开，再在上面选它。</p>
+  </div>
   <p>罗马音用常见的平文式，斜杠后是课件里的写法（如 shi / si）。课件拗音表里的笔误已更正：ひゅ hyu、ひょ hyo、みゅ myu。课件中用平假名写的外来语（のーと、まいく…）这里按日语习惯写成片假名。</p>
-  <p>发音来自设备自带的日语语音，没有日语语音的设备可能读不出来。错题本只保存在这台设备的浏览器里。<button class="link" id="clear">清空错题本</button></p>
+  <p>发音来自设备自带的日语语音，会自动挑最自然的一个，也可以在上面手动换。错题本只保存在这台设备的浏览器里。<button class="link" id="clear">清空错题本</button></p>
   <p>键盘：按 1–4 选答案，回车进入下一题。</p>
 </div></footer>
 <script>
@@ -299,16 +308,29 @@ const ALL={};for(const d in BY)for(const it of BY[d])ALL[it.id]=it;
 
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const ROWNAMES=ROWS.map(r=>r[0]);
-const S={mode:saved.mode==='quiz'?'quiz':'learn',deck:DECKS.some(d=>d[0]===saved.deck)?saved.deck:'h',rows:new Set((saved.rows||ROWNAMES).filter(r=>ROWNAMES.includes(r))),auto:!!saved.auto,gp:(saved.gp|0)>=0&&(saved.gp|0)<=8?saved.gp|0:0,wrong:saved.wrong&&typeof saved.wrong==='object'?saved.wrong:{},round:[],i:0,score:0,miss:[],q:null,picked:-1,timer:0};
+const S={mode:saved.mode==='quiz'?'quiz':'learn',deck:DECKS.some(d=>d[0]===saved.deck)?saved.deck:'h',rows:new Set((saved.rows||ROWNAMES).filter(r=>ROWNAMES.includes(r))),auto:!!saved.auto,gp:(saved.gp|0)>=0&&(saved.gp|0)<=8?saved.gp|0:0,wrong:saved.wrong&&typeof saved.wrong==='object'?saved.wrong:{},voice:typeof saved.voice==='string'?saved.voice:'',rate:[.75,.9,1].includes(saved.rate)?saved.rate:.9,round:[],i:0,score:0,miss:[],q:null,picked:-1,timer:0};
 if(!S.rows.size)ROWNAMES.forEach(r=>S.rows.add(r));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:S.mode,deck:S.deck,rows:[...S.rows],auto:S.auto,gp:S.gp,wrong:S.wrong}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:S.mode,deck:S.deck,rows:[...S.rows],auto:S.auto,gp:S.gp,wrong:S.wrong,voice:S.voice,rate:S.rate}))}catch(e){}};
 const wrongIds=()=>Object.keys(S.wrong).filter(id=>ALL[id]&&S.wrong[id]>0);
 
 const TTS='speechSynthesis' in window;
-let jaVoice=null;
-const pickVoice=()=>{try{jaVoice=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}};
-if(TTS){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
-const speak=t=>{if(!TTS||!t)return;try{const u=new SpeechSynthesisUtterance(yomi(t).replace(/[（）()？?]/g,''));u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+let jaVoice=null,jaVoices=[];
+const BADV=/eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|eloquence|albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|novelty/i;
+const vscore=v=>{const n=v.name+' '+v.voiceURI;let s=/^ja[-_]JP/i.test(v.lang)?5:0;
+  if(/premium|高音質|高音质|プレミアム/i.test(n))s+=60;
+  if(/enhanced|拡張|增强|優化|优化/i.test(n))s+=50;
+  if(/natural|neural|online/i.test(n))s+=55;
+  if(/google/i.test(n))s+=40;
+  if(/o-ren|kyoko|hattori|nanami|keita|ayumi|haruka|ichiro|sayaka|mizuki|takumi/i.test(n))s+=20;
+  if(BADV.test(n))s-=80;
+  return s};
+const vlabel=v=>{const n=v.name+' '+v.voiceURI;return v.name.replace(/\s*\(.*?\)\s*$/,'')+(/premium|高音質|高音质/i.test(n)?'（高品质）':/enhanced|優化|优化|增强/i.test(n)?'（增强）':/natural|neural|online/i.test(n)?'（自然）':'')+(BADV.test(n)?'（机械）':'')};
+const pickVoice=()=>{try{
+  jaVoices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang)).sort((a,b)=>vscore(b)-vscore(a));
+  jaVoice=(S.voice&&jaVoices.find(v=>v.voiceURI===S.voice))||jaVoices[0]||null;
+  drawVoices();
+}catch(e){}};
+const speak=t=>{if(!TTS||!t)return;try{const u=new SpeechSynthesisUtterance(yomi(t).replace(/[（）()？?～]/g,''));u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=S.rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 
 const card=document.getElementById('card');
 const pool=d=>d==='x'?wrongIds().map(id=>ALL[id]):(d==='h'||d==='k')?BY[d].filter(x=>S.rows.has(x.row)):d==='m'&&S.gp?BY.m.filter(x=>x.gp===S.gp):BY[d];
@@ -520,7 +542,22 @@ document.addEventListener('keydown',e=>{
 });
 
 const auto=document.getElementById('auto');
-if(!TTS)document.getElementById('autoWrap').hidden=true;
+if(!TTS)document.getElementById('ttsBox').hidden=true;
+const vsel=document.getElementById('voice'),rsel=document.getElementById('rate');
+function drawVoices(){
+  if(!vsel)return;
+  vsel.innerHTML=jaVoices.length?`<option value="">自动（${esc(jaVoices[0]?vlabel(jaVoices[0]):'')}）</option>`+jaVoices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(vlabel(v))}</option>`).join(''):'<option value="">没有日语语音</option>';
+  vsel.value=S.voice&&jaVoices.some(v=>v.voiceURI===S.voice)?S.voice:'';
+  document.getElementById('vtip').hidden=!jaVoices.length?false:vscore(jaVoices[0])>=40;
+}
+if(TTS){
+  pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){try{speechSynthesis.onvoiceschanged=pickVoice}catch(e2){}}
+  setTimeout(pickVoice,600);
+  rsel.value=String(S.rate);
+  vsel.addEventListener('change',()=>{S.voice=vsel.value;jaVoice=(S.voice&&jaVoices.find(v=>v.voiceURI===S.voice))||jaVoices[0]||null;save();speak('はじめまして。よろしくおねがいします。')});
+  rsel.addEventListener('change',()=>{S.rate=+rsel.value;save();speak('はじめまして。よろしくおねがいします。')});
+  document.getElementById('try').addEventListener('click',()=>speak('はじめまして。よろしくおねがいします。'));
+}
 auto.checked=S.auto;
 auto.addEventListener('change',()=>{S.auto=auto.checked;save();if(S.auto&&S.q&&S.q.pre&&S.picked<0)speak(S.q.say)});
 const clr=document.getElementById('clear');let armed=0;
