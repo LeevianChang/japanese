@@ -325,8 +325,9 @@ const vscore=v=>{const n=v.name+' '+v.voiceURI;let s=/^ja[-_]JP/i.test(v.lang)?5
   if(/google/i.test(n))s+=40;
   if(/o-ren|kyoko|hattori|nanami|keita|ayumi|haruka|ichiro|sayaka|mizuki|takumi/i.test(n))s+=20;
   if(BADV.test(n))s-=80;
+  if(/super-compact/i.test(n))s-=15;
   return s};
-const vlabel=v=>{const n=v.name+' '+v.voiceURI;return v.name.replace(/\s*\(.*?\)\s*$/,'')+(/premium|高音質|高音质/i.test(n)?'（高品质）':/enhanced|優化|优化|增强/i.test(n)?'（增强）':/natural|neural|online/i.test(n)?'（自然）':/compact/i.test(n)?'（标准）':'')+(BADV.test(n)?'（机械）':'')};
+const vlabel=v=>{const n=v.name+' '+v.voiceURI;return v.name.replace(/\s*\(.*?\)\s*$/,'')+(/premium|高音質|高音质/i.test(n)?'（高品质）':/enhanced|優化|优化|增强/i.test(n)?'（增强）':/natural|neural|online/i.test(n)?'（自然）':/super-compact/i.test(n)?'（精简）':/compact/i.test(n)?'（标准）':'')+(BADV.test(n)?'（机械）':'')};
 const byKey=k=>(k&&jaVoices[jaKeys.indexOf(k)])||jaVoices[0]||null;
 const pickVoice=()=>{try{
   jaVoices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang)).sort((a,b)=>vscore(b)-vscore(a));
