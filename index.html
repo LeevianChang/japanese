@@ -120,6 +120,21 @@ rt{font-size:max(.5em,9px);font-weight:500;color:var(--mut);letter-spacing:0}
 .wd .k{font-size:21px;font-weight:700}
 .wd span:last-child,.wd .k+span{color:var(--mut);font-size:15px}
 .wd .pos{align-self:flex-start;margin-top:4px;font-size:12px;line-height:1;padding:3px 7px;border-radius:999px;background:#fff;color:var(--mut);border:1px solid var(--line)}
+.adj{grid-column:1/-1;background:var(--soft);border-radius:12px;padding:2px 2px 8px}
+.adj>.wd{background:transparent;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+.adj>.wd .pos{margin-top:0;align-self:center}
+.pos.pi{background:#fdecea;color:#b3261e;border-color:#f5c2bd}
+.pos.pn{background:#e8edfb;color:#1f2d6b;border-color:#c5d0f2}
+.cj{width:calc(100% - 20px);margin:0 10px;border-collapse:collapse;font-size:15px}
+.cj th{font-weight:600;color:var(--mut);font-size:13px;text-align:left;padding:4px 6px 4px 0;white-space:nowrap}
+.cj td{padding:3px 0}
+.cf{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1.5px solid transparent;border-radius:8px;padding:4px 9px;margin:2px 6px 2px 0;cursor:pointer;text-align:left;white-space:nowrap;min-height:38px;line-height:1.9;vertical-align:middle}
+.cf.po{background:#f4f6fd;color:#3a4a7a}
+.cj .h{font-size:12px;color:var(--mut)}
+
+.cf.on{border-color:var(--red)}
+.acc{display:inline-block;margin-left:6px;font-size:14px;font-weight:600;color:#3156c9;vertical-align:middle;letter-spacing:.05em}
+.fb .acc{font-size:13px}
 .cnt{font-size:13px;font-weight:400;color:var(--mut);margin-left:4px}
 .fb small{font-size:12px;color:var(--mut)}
 .lines{display:grid;gap:8px}
@@ -326,6 +341,16 @@ for(const [k,r] of parse(DY)){
 for(const t of WORDS.split('|')){const [k,zh]=t.split(' ');BY.w.push({id:'w:'+k,deck:'w',kind:'word',k,zh})}
 GREET.forEach(([jp,zh,sc],i)=>BY.g.push({id:'g:'+jp,deck:'g',kind:'greet',jp,zh,sc,gx:GX[i]}));
 VOC.forEach((g,i)=>g.forEach(([k,zh,pos,syn])=>BY.v.push({id:'v:'+k,deck:'v',kind:'vocab',k,zh,pos,syn,gp:i+1})));
+const VACC={'わたし':'0','あなた':'2','台湾[たいわん]':'3','台湾人[たいわんじん]':'5','日本[にほん]':'2','日本人[にほんじん]':'4','先生[せんせい]':'3','学生[がくせい]':'0','会社員[かいしゃいん]':'3','はい':'1','いいえ':'3','そうです':'1','ちがいます':'4','これ':'0','それ':'0','あれ':'0','どれ':'1','この':'0','その':'0','あの':'0','どの':'1','ここ':'0','そこ':'0','あそこ':'0','どこ':'1','わたしたち':'3','切符[きっぷ]':'0','デパート':'2','車[くるま]':'0','かばん':'0','傘[かさ]':'1','神戸[こうべ]':'1','駅[えき]':'1','トイレ':'1','かぎ':'2','バイク':'1','本[ほん]':'1','教室[きょうしつ]':'0','どちら':'1','だれ':'1','どなた':'1','いつ':'1','いくら':'1','何[なに]':'1','どんな':'1','どうやって':'1','どうして':'1','なんで':'1','彼[かれ]':'1','方[かた]':'2','名前[なまえ]':'0','誕生日[たんじょうび]':'3','コップ':'0','映画[えいが]':'1','使[つか]います':'4','勉強[べんきょう]します':'6','結婚式[けっこんしき]':'3','おいしい':'0/3','やすい':'2','かわいい':'3','さむい':'2','いい':'1','かっこいい':'4','にぎやか':'2','げんき':'1','べんり':'1','きれい':'1','ゆうめい':'0','とても':'0','今日[きょう]':'1','彼女[かのじょ]':'1','人[ひと]':'0','パン':'1','レストラン':'1','ホテル':'1','まち':'2','ばしょ':'0','時計[とけい]':'0','東京[とうきょう]':'0','富士山[ふじさん]':'1','山[やま]':'2','起[お]きます':'3','寝[ね]ます':'2','遊[あそ]びます':'4','会[あ]います':'3','行[い]きます':'3','来[き]ます':'2','帰[かえ]ります':'4','歩[ある]いて':'2','食[た]べます':'3','飲[の]みます':'3','吸[す]います':'3','買[か]います':'3','見[み]ます':'2','聞[き]きます':'3','書[か]きます':'3','読[よ]みます':'3','撮[と]ります':'3','します':'2','います':'2','あります':'3','六時[ろくじ]':'2','毎朝[まいあさ]':'1/0','朝[あさ]':'1','明日[あした]':'3','昨日[きのう]':'2','週末[しゅうまつ]':'0','公園[こうえん]':'0','友達[ともだち]':'0','電車[でんしゃ]':'0/1','バス':'1','学校[がっこう]':'0','図書館[としょかん]':'2','朝[あさ]ごはん':'3','ビール':'1','お酒[さけ]':'0','タバコ':'0','服[ふく]':'2','テレビ':'1','音楽[おんがく]':'1','手紙[てがみ]':'0','写真[しゃしん]':'0','散歩[さんぽ]':'0','テニス':'1','犬[いぬ]':'2','ねこ':'1','椅子[いす]':'0','部屋[へや]':'2','テーブル':'0','机[つくえ]':'0','上[うえ]':'0','自動販売機[じどうはんばいき]':'6','好[す]き':'2','嫌[きら]い':'0','得意[とくい]':'2/0','苦手[にがて]':'0/3','上手[じょうず]':'3','下手[へた]':'2','からい':'2','料理[りょうり]':'1','日本語[にほんご]':'0','野菜[やさい]':'0','歌[うた]':'2','母[はは]':'1','あげます':'3','もらいます':'4','くれます':'3','プレゼント':'2','彼氏[かれし]':'1','花[はな]':'2','お土産[みやげ]':'0','父[ちち]':'2/1','姉[あね]':'0','ケーキ':'1','貸[か]します':'3','借[か]ります':'3','教[おし]えます':'4','習[なら]います':'4','ペン':'1','兄[あに]':'1','お金[かね]':'0','ピアノ':'0','子[こ]ども':'0','英語[えいご]':'0'};
+const accTag=k=>VACC[k]?`<span class="acc" title="声调">${VACC[k].split('/').map(n=>'⓪①②③④⑤⑥⑦⑧'[+n]).join(' ')}</span>`:'';
+const FORMS=['现在','否定','过去','过去否定'];
+const ADJ=it=>{
+  if(it.pos==='い形容词'){const st=it.k==='いい'?'よ':it.k==='かっこいい'?'かっこよ':it.k.slice(0,-1);
+    return{p:[it.k,st+'くない',st+'かった',st+'くなかった'],f:[it.k+'です',st+'くないです',st+'かったです',st+'くなかったです'],bad:['',it.k+'じゃない',it.k+'でした',it.k+'じゃなかった']}}
+  if(it.pos==='な形容词'){const k=it.k;
+    return{p:[k+'だ',k+'じゃない',k+'だった',k+'じゃなかった'],f:[k+'です',k+'じゃありません',k+'でした',k+'じゃありませんでした'],bad:['',k+'くない',k+'かった',k+'くなかった']}}
+  return null};
+const ADJTIP={4:'い形容词：去掉最后的 い，换成 くない（否定）／かった（过去）／くなかった（过去否定），礼貌说法后面加 です。いい 变形时先变成 よ：よくない、よかった。な形容词：后面接 じゃない／だった／じゃなかった，礼貌说法是 です／じゃありません／でした／じゃありませんでした。きれい、ゆうめい 虽然以い结尾，是な形容词。',6:'好き・嫌い・得意・苦手・上手・下手 都是な形容词（嫌い 也是，别看它以い结尾），变形和 きれい 一样。からい 是い形容词。'};
 const GP=[1,1,1,1,2,2,2,3,3,3,5,5,5,5,5,5,5,5,5,5,4,4,4,4,4,5,5,7,7,7,8,8,6,6,6];
 GRAM.forEach(([q,zh,o,ex],i)=>BY.m.push({id:'m:'+i,deck:'m',kind:'gram',q,zh,o,ex,gp:GP[i]}));
 const ALL={};for(const d in BY)for(const it of BY[d])ALL[it.id]=it;
@@ -367,7 +392,7 @@ const speak=t=>{
 };
 window.jpSayAll=()=>{
   const out=new Map(),add=t=>{if(t)out.set(hira(sayText(t)),[hkey(t),sayText(t)])};
-  for(const d in BY)for(const it of BY[d]){add(it.k);add(it.jp);if(it.kind==='gram'){add(fill(it)||it.o[0]);add(fill(it)||it.q.replace('＿',it.o[0]))}if(it.gx)it.gx.forEach(x=>add(x[1]))}
+  for(const d in BY)for(const it of BY[d]){add(it.k);add(it.jp);if(it.kind==='gram'){add(fill(it)||it.o[0]);add(fill(it)||it.q.replace('＿',it.o[0]))}if(it.gx)it.gx.forEach(x=>add(x[1]));const a=it.kind==='vocab'&&ADJ(it);if(a){a.p.forEach(add);a.f.forEach(add)}}
   NOTES.forEach(n=>n.ex.forEach(e=>add(e[0])));add('はじめまして。よろしくおねがいします。');
   return [...out.values()].map(([k,t])=>({k,t}));
 };
@@ -409,9 +434,12 @@ function makeQ(it){
     return{it,ask:'用日语怎么说？',p:it.zh,opts:build(it,x=>x.k,x=>x.k[0]===it.k[0]||x.k.length===it.k.length),oj:1,say:it.k,ex};
   }
   if(it.kind==='vocab'){
-    const hk=it.k.includes('['),rd=rdx(it.k),exh=`${rb(it.k)}${hk?'（'+esc(rd)+'）':''} = ${esc(it.zh)}　<small>${esc(it.pos)}</small>`;
-    const t=pick1(hk?['m','s','r','r']:['m','s']);
-    const lng=o=>o.some(x=>[...x.l].length>6)?1:0;
+    const hk=it.k.includes('['),rd=rdx(it.k),exh=`${rb(it.k)}${hk?'（'+esc(rd)+'）':''}${accTag(it.k)} = ${esc(it.zh)}　<small>${esc(it.pos)}</small>`;
+    const aj=ADJ(it),t=pick1([...(hk?['m','s','r','r']:['m','s']),...(aj?['c','c','c']:[])]);
+    const lng=o=>o.some(x=>[...plain(x.l)].length>6)?1:0;
+    if(t==='c'){const fi=1+rnd(3),oth=shuf([0,1,2,3].filter(j=>j!==fi)).slice(0,2).map(j=>aj.p[j]),bad=it.k==='いい'&&fi===1?'いくない':aj.bad[fi];
+      const o=shuf([aj.p[fi],...oth,bad]).map(l=>({l,ok:l===aj.p[fi]}));
+      return{it,ask:`变成「${FORMS[fi]}」（简体）`,p:it.k,pj:1,hint:`${it.pos} · ${it.zh}`,opts:o,oj:1,say:aj.p[fi],long:1,exh:`${rb(it.k)} 是${esc(it.pos)}，${FORMS[fi]}：${rb(aj.p[fi])}　礼貌说法：${rb(aj.f[fi])}`}}
     let o;
     if(t==='m'){o=build(it,x=>x.zh,x=>x.pos===it.pos);return{it,ask:'是什么意思？',p:it.k,pj:1,opts:o,say:it.k,pre:1,exh,long:lng(o)}}
     if(t==='s'){o=build(it,x=>x.k,x=>x.pos===it.pos);return{it,ask:'用日语怎么说？',p:it.zh,opts:o,oj:1,say:it.k,exh,long:lng(o)}}
@@ -458,6 +486,9 @@ function kanaGrid(items){
   if(n)rows.push([n,null,null,null,null]);
   return `<div class="grid">${rows.flat().map(cell).join('')}</div>`;
 }
+const adjCard=x=>{const a=ADJ(x),cf=(t,po)=>`<button class="cf${po?' po':''}" data-say="${esc(t)}" lang="ja">${rb(t)}</button>`;
+  return `<div class="adj"><button class="wd" data-say="${esc(x.k)}"><span class="k" lang="ja">${rb(x.k)}${accTag(x.k)}</span><span>${esc(x.zh)}</span><small class="pos ${x.pos[0]==='い'?'pi':'pn'}">${esc(x.pos)}</small></button>`+
+  `<table class="cj"><tr><th></th><td class="h">白底是简体，浅蓝底是礼貌说法</td></tr>${FORMS.map((n,j)=>`<tr><th>${n}</th><td>${cf(a.p[j])}${cf(a.f[j],1)}</td></tr>`).join('')}</table></div>`};
 const rules=a=>a?`<ul class="rules">${a.map(x=>`<li>${rb(x)}</li>`).join('')}</ul>`:'';
 const table=t=>t?`<div class="tbw"><table class="tb"><tr>${t[0].map(c=>`<th>${rb(c)}</th>`).join('')}</tr>${t.slice(1).map(r=>`<tr>${r.map(c=>`<td>${rb(c)}</td>`).join('')}</tr>`).join('')}</table></div>`:'';
 const line=(jp,zh,sub)=>`<button class="ln" data-say="${esc(jp)}"><span class="k" lang="ja">${rb(jp).replace(/（[^）]*）/g,m=>`<i>${m}</i>`)}</span><span>${esc(zh)}</span>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
@@ -473,7 +504,7 @@ function learn(){
   }
   else if(d==='w')h=`<h2>第一课单词 <span class="lv">N5</span></h2><p class="tip">点卡片听发音。</p>`+WGROUPS.map(([t,tip,a,b])=>`<h3>${t}</h3><p class="tip">${tip}</p><div class="words">${BY.w.slice(a,b).map(x=>`<button class="wd" data-say="${esc(x.k)}"><span class="k" lang="ja">${esc(x.k)}</span><span>${esc(x.zh)}${ACC[x.k]?' · 重音在'+ACC[x.k]:''}</span></button>`).join('')}</div>`).join('');
   else if(d==='g')h=`<h2>第二课 打招呼 <span class="lv">N5</span></h2><p class="tip">点一行听发音。灰色括号里的部分加上会更礼貌，对长辈、上司和不熟的人要说完整。小字是使用场景，下面缩进的是对话例句，A 和 B 是两个人。</p><div class="lines">${BY.g.map(x=>`<div class="gr">${line(x.jp,x.zh,x.sc)}<div class="gx">${x.gx.map(([w,a,b])=>`<button class="ln sm" data-say="${esc(a)}"><span class="k" lang="ja">${w?`<em>${w}</em>`:''}${rb(a)}</span><span>${esc(b)}</span></button>`).join('')}</div></div>`).join('')}</div>`;
-  else if(d==='v')h=`<h2>第三课单词</h2><p class="tip">按语法点分组，点卡片听发音，汉字上面的小字是读音。刷题时会考意思和日语说法，有汉字的词还会考读音。</p>`+VOC.map((g,i)=>[g,i]).filter(([g,i])=>!S.gp||i+1===S.gp).map(([g,i])=>`<h3>${'①②③④⑤⑥⑦⑧'[i]} ${GPN[i]} <small class="cnt">${g.length} 个</small></h3><div class="words">${BY.v.filter(x=>x.gp===i+1).map(x=>`<button class="wd" data-say="${esc(x.k)}"><span class="k" lang="ja">${rb(x.k)}</span><span>${esc(x.zh)}</span><small class="pos">${esc(x.pos)}</small></button>`).join('')}</div>`).join('');
+  else if(d==='v')h=`<h2>第三课单词</h2><p class="tip">按语法点分组，点卡片听发音，汉字上面的小字是读音。形容词下面列出了四种变形，每个都能点着听。圆圈数字是声调（东京音）：⓪ 第一拍低、后面一直高不往下掉；① 第一拍高、后面降低；② ③ … 表示从第几拍之后降下来，比如 あした ③ 读成 あ低 し高 た高，后面接的助词变低。有两个数字的表示两种读法都常见。刷题时会考意思和日语说法，有汉字的词会考读音，形容词还会考变形。</p>`+VOC.map((g,i)=>[g,i]).filter(([g,i])=>!S.gp||i+1===S.gp).map(([g,i])=>`<h3>${'①②③④⑤⑥⑦⑧'[i]} ${GPN[i]} <small class="cnt">${g.length} 个</small></h3>${ADJTIP[i+1]?`<p class="tip">${rb(ADJTIP[i+1])}</p>`:''}<div class="words">${BY.v.filter(x=>x.gp===i+1).map(x=>ADJ(x)?adjCard(x):`<button class="wd" data-say="${esc(x.k)}"><span class="k" lang="ja">${rb(x.k)}${accTag(x.k)}</span><span>${esc(x.zh)}</span><small class="pos">${esc(x.pos)}</small></button>`).join('')}</div>`).join('');
   else if(d==='m')h=`<h2>第三课 基础语法</h2><p class="tip">每个语法点后面的例句可以点着听。标签是 JLPT 级别，N5 最基础，N1 最难。</p>`+NOTES.map((n,i)=>[n,LV[i]]).filter((x,i)=>!S.gp||i+1===S.gp).map(([n,lv])=>`<h3>${rb(n.t)} ${lvTag(lv)}</h3>${lv.length>1?`<p class="tip">${rb(lv[lv.length-1])}</p>`:''}${rules(n.r)}${table(n.tb)}<div class="lines">${n.ex.map(([a,b])=>line(a,b)).join('')}</div>`).join('');
   else{
     const w=wrongIds();
