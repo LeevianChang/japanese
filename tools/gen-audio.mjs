@@ -1,8 +1,9 @@
 // 用 macOS 的 say 把页面里所有要朗读的日语生成录音，放进 audio/ 目录。
 // 用法：node tools/gen-audio.mjs "Kyoko (Premium)" [--force]
 // 只生成缺少的文件；文本已不再使用的旧录音会被删除。
-import {readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
+import {readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, readdirSync, rmSync, unlinkSync} from 'node:fs';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
@@ -31,16 +32,24 @@ for (const {k, t} of items) {
 
 const dir = path.join(root, 'audio');
 mkdirSync(dir, {recursive: true});
-const tmp = path.join(os.tmpdir(), 'jp-gen.aiff');
-let made = 0;
-for (const {k, t} of items) {
-  const out = path.join(dir, k + '.m4a');
-  if (!force && existsSync(out)) continue;
-  execFileSync('say', ['-v', voice, '-o', tmp, '--', t]);
-  execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-c', '1', '-b', '48000', tmp, out]);
-  made++;
-  if (made % 25 === 0) console.log(`已生成 ${made} 段`);
-}
+const run = promisify(execFile);
+const todo = items.filter(({k}) => force || !existsSync(path.join(dir, k + '.m4a')));
+const tmpDir = mkdtempSync(path.join(os.tmpdir(), 'jp-gen-'));
+let made = 0, next = 0;
+// 同时录 4 段；先写临时文件，成功后再放进 audio/，中断也不会留下半截录音
+await Promise.all(Array.from({length: 4}, async () => {
+  while (next < todo.length) {
+    const {k, t} = todo[next++];
+    const aiff = path.join(tmpDir, k + '.aiff'), m4a = path.join(tmpDir, k + '.m4a');
+    await run('say', ['-v', voice, '-o', aiff, '--', t]);
+    await run('afconvert', ['-f', 'm4af', '-d', 'aac', '-c', '1', '-b', '48000', aiff, m4a]);
+    copyFileSync(m4a, path.join(dir, k + '.m4a'));
+    unlinkSync(aiff); unlinkSync(m4a);
+    made++;
+    if (made % 25 === 0) console.log(`已生成 ${made} 段`);
+  }
+}));
+rmSync(tmpDir, {recursive: true, force: true});
 const keep = new Set(items.map(x => x.k + '.m4a'));
 let removed = 0;
 for (const f of readdirSync(dir)) if (f.endsWith('.m4a') && !keep.has(f)) { unlinkSync(path.join(dir, f)); removed++; }
