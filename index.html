@@ -167,6 +167,19 @@ rt{font-size:max(.5em,9px);font-weight:500;color:var(--mut);letter-spacing:0}
 .why{font-size:15px;line-height:1.8}
 .src{font-size:13px;color:var(--mut);margin:20px 0 0;line-height:1.8}
 .src a{color:inherit;text-decoration:underline}
+.kd{border:1.5px solid var(--line);border-radius:14px;padding:4px 0;margin:0 0 12px;overflow:hidden}
+.kd button{font:inherit;color:var(--ink);background:none;border:0;width:100%;text-align:left;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:12px;min-height:42px;padding:4px 30px 5px 12px;position:relative;-webkit-tap-highlight-color:var(--soft)}
+.kd button+button{border-top:1px solid var(--line)}
+.kd button::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg)}
+@media(hover:hover){.kd button:hover{background:var(--soft)}}
+.kd .kh{font-weight:700;font-size:16px;line-height:1.9}
+.kd b{font-size:15.5px;font-weight:600;line-height:1.85}
+.kd small{margin-left:auto;font-size:13px;color:var(--mut);line-height:1.5}
+.kb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(10,20,60,.35);cursor:pointer}
+.kb[hidden]{display:none}
+.hit{animation:hit 1.8s ease-out}
+@keyframes hit{0%,40%{background:var(--soft);box-shadow:0 0 0 8px var(--soft)}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+@media(prefers-reduced-motion:reduce){.hit{animation:none}}
 .nt{border:1.5px solid var(--line);border-radius:14px;padding:0 14px;margin:0 0 10px}
 .nt[open]{padding-bottom:16px}
 .nt summary{cursor:pointer;list-style:none;padding:12px 26px 12px 0;position:relative;display:block}
@@ -174,6 +187,7 @@ rt{font-size:max(.5em,9px);font-weight:500;color:var(--mut);letter-spacing:0}
 .nt summary::after{content:"";position:absolute;right:4px;top:24px;width:9px;height:9px;border:solid var(--mut);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .nt[open] summary::after{transform:rotate(-135deg);top:28px}
 .nh{display:block;font-size:17px;font-weight:700;line-height:1.9}
+@media(max-width:480px){.nt{padding:0 9px}.nt .tb td,.nt .tb th{padding-left:4px;padding-right:4px}.nt .tb{font-size:13.5px}}
 .ni{display:block;font-size:14px;color:var(--mut);line-height:1.8}
 :focus-visible{outline:3px solid #6f8cff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -760,6 +774,16 @@ const NOTES=[
   dg:[['A','ペンを貸してください。','请借我一支笔。'],['B','はい、どうぞ。','好的，请。'],['A','駅はどこですか？教えてください。','车站在哪里？请告诉我。'],['B','あそこです。','在那边。']]}],
  er:[['友達に傘を借りました。（想说“借给朋友”）','友達に傘を貸しました。','借出去用「貸します」。'],['先生に日本語を教えました。（想说“跟老师学”）','先生に日本語を習いました。','跟别人学用「習います」。']],
  src:[['台湾清华大学：赠与和借贷（PDF）','https://ysc52.thu.edu.tw/wp-content/uploads/2022/08/%E7%AC%AC%E4%B8%83%E8%AA%B2%E7%A6%AE%E7%89%A9%E8%B4%88%E8%88%87%E8%88%87%E6%9D%B1%E8%A5%BF%E5%80%9F%E8%B2%B8.pdf']]}];
+// 考点一览：IDX[语法点]=[[句型, 中文, 对应 NOTES 里的第几小节]]
+const IDX=[
+[['A は B です','A 是 B',0],['（わたしは）～です','省略“我”',1],['A は B ではありません／じゃありません','A 不是 B',2],['A は B ですか？','A 是 B 吗？',3],['A も B です','A 也是 B',4],['A の B','A 的 B',5]],
+[['こ・そ・あ・ど','远近怎么分',0],['これ・それ・あれ は ～です','这个、那个是～',1],['この・その・あの ＋ 名词','这个～、那个～',2],['ここ・そこ・あそこ','这里、那里',3]],
+[['～か？','怎么造问句',0],['どこ（どちら）','哪里（礼貌）',1],['だれ（どなた）','谁（礼貌）',1],['いつ','什么时候',1],['いくら','多少钱',1],['何[なに・なん]','什么，两种读法',2],['どれ・どの ＋ 名词','哪一个、哪个～',3],['どんな ＋ 名词','什么样的～',3],['どうやって ＋ 动词','怎么做',4],['どうして・なんで','为什么',4]],
+[['い形容词・な形容词','怎么分辨',0],['～です','很～（放在句尾）',1],['い形容词 ＋ 名词','好吃的面包',2],['な形容词 ＋ な ＋ 名词','热闹的城市',2],['～くない・～かった・～くなかった','い形容词变形',3],['～じゃない・～でした・～じゃなかった','な形容词、名词变形',4],['あまり ～ない','不太～',5]],
+[['わたしは ～で ～を ～ます','语序：动词在最后',0],['ます・ません・ました・ませんでした','现在、否定、过去、过去否定',1],['～を','动作的对象',2],['～に','时间点、见面的对象',3],['～で','地点、工具、交通',4],['～へ・～から・～まで','去哪、从哪、到哪',5],['～に ～が います','有（人、动物）',6],['～に ～が あります','有（物品、植物）',6],['に と で','“在”用哪一个',7]],
+[['～が 好きです・嫌いです','喜欢、不喜欢',0],['～が 上手です・下手です','做得好、做得差',1],['～が 得意です・苦手です','擅长、不擅长',1],['まだまだです','被夸时怎么回答',2],['好きな ＋ 名词','喜欢的～，以及变形',3]],
+[['あげます・くれます・もらいます','先看方向',0],['A は B に ～を あげます','A 送给 B',1],['A が（わたしに）～を くれます','A 送给我',2],['A は B に（から）～を もらいます','A 从 B 收到',3],['くれます ⇄ もらいます','同一件事，两种说法',4]],
+[['貸します・借ります・教えます・習います','先看方向',0],['A は B に ～を 貸します','A 借给 B',1],['A は B に ～を 借ります','A 向 B 借',1],['貸します ⇄ 借ります','同一件事，两种说法',2],['A は B に ～を 教えます','A 教 B',3],['A は B に ～を 習います','A 跟 B 学',3],['～てください','请～',4]]];
 const LV=[['N5'],['N5'],['N5'],['N5'],['N5'],['N5','好き・嫌い・上手・下手 是 N5 词；得意・苦手 在常见词表里排在 N4、N3。'],['N5','N4','あげます・もらいます 是 N5；くれます 一般算 N4。'],['N5']];
 const lvTag=a=>`<span class="lv">${a.filter(x=>/^N\d$/.test(x)).join('・')}</span>`;
 const WGROUPS=[['五十音单词','课件「あいうえお练习」里的单词，正好每个假名一个。',0,44],['促音（小写的っ）','っ 不发音，表示停顿一拍，下一个辅音要“顿”一下：きっぷ 读 ki-p-pu。',44,49],['长音','元音拉长一拍。ou、ei 通常读成长 o、长 e：ひこうき 读 ひこーき，せんせい 读 せんせー。片假名用 ー 表示长音。',49,59],['重音','同一个词的高低位置不同，多听发音模仿。小字标出了课件里的重音位置。',59,66]];
@@ -788,7 +812,7 @@ const table=t=>t?`<div class="tbw"><table class="tb"><tr>${t[0].map(c=>`<th>${rb
 const chunks=b=>b?`<button class="bd" data-say="${esc(b.map(x=>x[0]).join(''))}">${b.map(([a,z])=>`<span><b lang="ja">${rb(a)}</b><small>${esc(z)}</small></span>`).join('')}</button>`:'';
 const talk=g=>g?`<div class="gx tk">${g.map(([w,a,b])=>`<button class="ln sm" data-say="${esc(a)}"><span class="k" lang="ja"><em>${w}</em>${rb(a)}</span><span>${mx(b)}</span></button>`).join('')}</div>`:'';
 const noteBody=(n,lv)=>`${lv.length>1&&/[^N\d]/.test(lv[lv.length-1])?`<p class="tip">${rb(lv[lv.length-1])}</p>`:''}`+
-  n.parts.map(q=>`<section class="pt"><h4>${rb(q.h)}</h4>${(q.p||[]).map(x=>`<p class="ex">${mx(x)}</p>`).join('')}${chunks(q.bd)}${table(q.tb)}${q.ex?`<div class="lines">${q.ex.map(([a,b])=>line(a,b)).join('')}</div>`:''}${talk(q.dg)}${q.n?`<p class="nb">${mx(q.n)}</p>`:''}</section>`).join('')+
+  n.parts.map((q,k)=>`<section class="pt" data-pt="${k}"><h4>${rb(q.h)}</h4>${(q.p||[]).map(x=>`<p class="ex">${mx(x)}</p>`).join('')}${chunks(q.bd)}${table(q.tb)}${q.ex?`<div class="lines">${q.ex.map(([a,b])=>line(a,b)).join('')}</div>`:''}${talk(q.dg)}${q.n?`<p class="nb">${mx(q.n)}</p>`:''}</section>`).join('')+
   `<section class="pt"><h4>常见错误</h4><div class="ers">${n.er.map(([x,o,w])=>`<div class="er"><p class="bad" lang="ja"><b aria-label="错误">✕</b><s>${rb(x)}</s></p><button class="good" data-say="${esc(o)}"><b aria-label="正确">○</b><span lang="ja">${rb(o)}</span></button><p class="why">${mx(w)}</p></div>`).join('')}</div></section>`+
   `<p class="src">参考资料：${n.src.map(([a,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a>`).join('、')}</p>`;
 const line=(jp,zh,sub)=>`<button class="ln" data-say="${esc(jp)}"><span class="k" lang="ja">${rb(jp).replace(/（[^）]*）/g,m=>`<i>${m}</i>`)}</span><span>${esc(zh)}</span>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
@@ -808,7 +832,7 @@ function learn(){
   else if(d==='m'){
     const g=S.gp;
     if(g){const n=NOTES[g-1];h=`<h2>${rb(n.t)} ${lvTag(LV[g-1])}</h2><p class="lead">${mx(n.i)}</p><p class="tip">日语都可以点着听。</p>${noteBody(n,LV[g-1])}`}
-    else h=`<h2>第三课 基础语法</h2><p class="tip">点开一个语法点看讲解，建议从 ① 开始按顺序学。日语都可以点着听。标签是 JLPT 级别，N5 最基础，N1 最难。</p>`+NOTES.map((n,i)=>`<details class="nt"><summary><span class="nh">${rb(n.t)} ${lvTag(LV[i])}</span><span class="ni">${mx(n.i)}</span></summary>${noteBody(n,LV[i])}</details>`).join('');
+    else h=`<h2>第三课 基础语法</h2><p class="tip">点开一个语法点看讲解，建议从 ① 开始按顺序学。日语都可以点着听。标签是 JLPT 级别，N5 最基础，N1 最难。</p><h3 id="kd">考点一览 <small class="cnt">${IDX.flat().length} 个</small></h3><p class="tip">点一个考点，直接跳到下面对应的讲解。</p>`+IDX.map((g,i)=>`<div class="kd"><button class="kh" data-jump="${i}">${rb(NOTES[i].t)}</button>${g.map(([a,b,k])=>`<button data-jump="${i}-${k}"><b lang="ja">${rb(a)}</b><small>${esc(b)}</small></button>`).join('')}</div>`).join('')+`<h3>详细讲解</h3><button class="kb" id="kb" hidden>↑ 考点列表</button>`+NOTES.map((n,i)=>`<details class="nt" data-nt="${i}"><summary><span class="nh">${rb(n.t)} ${lvTag(LV[i])}</span><span class="ni">${mx(n.i)}</span></summary>${noteBody(n,LV[i])}</details>`).join('');
   }
   else{
     const w=wrongIds();
@@ -817,6 +841,15 @@ function learn(){
   const can=pool(d).length;
   card.className='study';
   card.innerHTML=h+(can?`<div class="acts"><button class="go" data-mode="quiz">开始刷题：${name}${d==='m'&&S.gp?' '+'①②③④⑤⑥⑦⑧'[S.gp-1]:''}</button>${d==='m'&&S.gp&&S.gp<8?`<button class="ghost" data-gp="${S.gp+1}">下一个：${'①②③④⑤⑥⑦⑧'[S.gp]} ${GPN[S.gp]}</button>`:''}</div>`:'');
+}
+let backY=0;
+function jump(id){
+  const [i,k]=id.split('-'),d=card.querySelector(`.nt[data-nt="${i}"]`);if(!d)return;
+  backY=window.scrollY;d.open=true;
+  const t=k===undefined?d:d.querySelector(`[data-pt="${k}"]`);
+  window.scrollTo({top:window.scrollY+t.getBoundingClientRect().top-14});
+  t.classList.remove('hit');void t.offsetWidth;if(k!==undefined)t.classList.add('hit');
+  document.getElementById('kb').hidden=false;
 }
 function toTop(){const t=card.getBoundingClientRect().top;if(t<0)window.scrollTo({top:window.scrollY+t-12})}
 const pin=()=>window.scrollTo({top:window.scrollY+card.getBoundingClientRect().top-10});
@@ -835,7 +868,7 @@ function drawNav(){
   else if(cur[0]==='3')subs.innerHTML=[['v','单词'],['m','语法']].map(([id,n])=>`<button class="chip" data-deck="${id}" aria-pressed="${S.deck===id}">${n}<small>${pool(id).length}</small></button>`).join('');
   else subs.innerHTML='';
   const rows=document.getElementById('rows');
-  if(cur[0]==='3')rows.innerHTML=`<button class="chip" data-gp="0" aria-pressed="${!S.gp}">全部</button>`+GPN.map((n,i)=>`<button class="chip" data-gp="${i+1}" aria-pressed="${S.gp===i+1}">${'①②③④⑤⑥⑦⑧'[i]} ${n}</button>`).join('');
+  if(cur[0]==='3')rows.innerHTML=`<button class="chip" data-gp="0" aria-pressed="${!S.gp}">${S.deck==='m'&&S.mode==='learn'?'考点列表':'全部'}</button>`+GPN.map((n,i)=>`<button class="chip" data-gp="${i+1}" aria-pressed="${S.gp===i+1}">${'①②③④⑤⑥⑦⑧'[i]} ${n}</button>`).join('');
   else if(S.mode==='quiz'&&(S.deck==='h'||S.deck==='k')){
     const all=S.rows.size===ROWNAMES.length;
     rows.innerHTML=`<button class="chip" data-row="*" aria-pressed="${all}">全部行</button>`+ROWNAMES.map(r=>`<button class="chip jp" lang="ja" data-row="${r}" aria-pressed="${!all&&S.rows.has(r)}">${S.deck==='k'?kata(r):r}行</button>`).join('');
@@ -910,6 +943,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.mode){const inCard=card.contains(t);S.mode=t.dataset.mode;save();go();if(inCard)pin();return}
   if(t.dataset.say!==undefined){for(const o of card.querySelectorAll('.on'))o.classList.remove('on');t.classList.add('on');speak(t.dataset.say);return}
+  if(t.dataset.jump){jump(t.dataset.jump);return}
+  if(t.id==='kb'){t.hidden=true;window.scrollTo({top:backY});return}
   if(t.dataset.les){const l=LESSONS.find(x=>x[0]===t.dataset.les);if(lessonOf(S.deck)!==l)S.deck=l[3][0];save();go();return}
   if(t.dataset.gp!==undefined){S.gp=+t.dataset.gp;save();go();return}
   if(t.dataset.deck){S.deck=t.dataset.deck;save();go();return}
