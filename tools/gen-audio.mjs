@@ -1,4 +1,5 @@
-// 用 macOS 的 say 把页面里所有要朗读的日语生成录音，放进 audio/ 目录。
+// 备用方案：用 macOS 的 say 生成录音。现在页面用的是 Gemini 录音，见 tools/gen_speech.py。
+// 加 --list 时只输出页面里所有要朗读的日语（JSON：编号 k、文本 t、假名读音 r），不录音。
 // 用法：node tools/gen-audio.mjs "Kyoko (Premium)" [--force]
 // 只生成缺少的文件；文本已不再使用的旧录音会被删除。
 import {readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, readdirSync, rmSync, unlinkSync} from 'node:fs';
@@ -11,6 +12,7 @@ import os from 'node:os';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const voice = process.argv[2];
 const force = process.argv.includes('--force');
+const listOnly = voice === '--list';
 if (!voice) { console.error('需要语音名，例如 "Kyoko (Premium)"。可用：say -v "?" | grep ja_JP'); process.exit(1); }
 
 // 在一个假的浏览器环境里运行页面脚本，拿到 jpSayAll()
@@ -29,6 +31,8 @@ for (const {k, t} of items) {
   if (seen.has(k)) { console.error(`文件名冲突：「${seen.get(k)}」和「${t}」都是 ${k}`); process.exit(1); }
   seen.set(k, t);
 }
+
+if (listOnly) { writeFileSync(1, JSON.stringify(items)); process.exit(0); }
 
 const dir = path.join(root, 'audio');
 mkdirSync(dir, {recursive: true});

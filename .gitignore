@@ -1,0 +1,4 @@
+.DS_Store
+tools/.speech_cache/
+tools/__pycache__/
+.gemini_key

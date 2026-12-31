@@ -19,3 +19,15 @@
 在 iPhone 上用 Safari 打开，点「分享 → 添加到主屏幕」，就能像 App 一样从桌面图标打开。
 
 整个网页是一个 `index.html`，加上图标和 `manifest.json`，不需要构建。
+
+## 发音录音
+
+`audio/` 里的录音是 Google Gemini 语音（`gemini-3.8-flash-tts`，声音 Kore）事先录好的，页面直接播放；单个假名和拗音（104 段）目前还是 macOS 的 Kyoko。缺录音的句子才用设备自带语音。改了题目或例句后要补录：
+
+```bash
+python3 tools/gen_speech.py record    # 批量接口录缺的
+python3 tools/gen_speech.py check     # 让 Gemini 听写录音，列出和假名读音不同的
+python3 tools/gen_speech.py install   # 放进 audio/，更新 list.js；加 --keep-kana 保留单个假名的旧录音
+```
+
+脚本借用背单词项目 `../japaneseDictionary/tools/gen_speech.py` 里的录音代码和那边的 API key，key 不在这个仓库里。只依赖 Python 标准库、Node 和 macOS 自带的 `afconvert`。

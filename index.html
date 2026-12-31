@@ -621,14 +621,14 @@ const player=AUD?new Audio():null;
 const ttsSpeak=t=>{if(!TTS||!t)return;try{const u=new SpeechSynthesisUtterance(sayText(t).replace(/[？?]/g,''));u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=S.rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 const speak=t=>{
   if(!t)return;
-  if(AUD&&!S.voice){const k=hkey(t);if(AUD.has(k)){try{if(TTS)speechSynthesis.cancel();player.pause();player.src='audio/'+k+'.m4a';player.defaultPlaybackRate=S.rate;player.playbackRate=S.rate;const p=player.play();if(p&&p.catch)p.catch(()=>ttsSpeak(t))}catch(e){ttsSpeak(t)}return}}
+  if(AUD&&!S.voice){const k=hkey(t);if(AUD.has(k)){try{if(TTS)speechSynthesis.cancel();player.pause();player.src='audio/'+k+'.m4a'+(window.JP_AUD_VER?'?v='+window.JP_AUD_VER:'');player.defaultPlaybackRate=S.rate;player.playbackRate=S.rate;const p=player.play();if(p&&p.catch)p.catch(e=>{if(!e||e.name!=='AbortError')ttsSpeak(t)})}catch(e){ttsSpeak(t)}return}}
   ttsSpeak(t);
 };
 window.jpSayAll=()=>{
-  const out=new Map(),add=t=>{if(t)out.set(hira(sayText(t)),[hkey(t),sayText(t)])};
+  const out=new Map(),add=t=>{if(t)out.set(hira(sayText(t)),[hkey(t),sayText(t),yomi(sayText(t))])};
   for(const d in BY)for(const it of BY[d]){add(it.k);add(it.jp);if(it.kind==='gram'){add(gsay(it));add(summary(it)[0])}if(it.gx)it.gx.forEach(x=>add(x[1]))}
   NOTES.forEach(n=>noteSays(n).forEach(add));add('はじめまして。よろしくおねがいします。');
-  return [...out.values()].map(([k,t])=>({k,t}));
+  return [...out.values()].map(([k,t,r])=>({k,t,r}));
 };
 
 const card=document.getElementById('card');
